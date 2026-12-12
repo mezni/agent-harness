@@ -1,13 +1,18 @@
 
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { useRequirements } from "../hooks/useRequirements";
 import { RequirementsStats } from "../components/RequirementsStats";
 import { RequirementsFilters } from "../components/RequirementsFilters";
 import { RequirementsTable } from "../components/RequirementsTable";
+import { CreateRequirementDialog } from "../components/CreateRequirementDialog";
 
 import type {
+  CreateRequirementInput,
   Requirement,
   RequirementFilters,
 } from "../types/requirement";
@@ -64,6 +69,7 @@ export function RequirementsPage() {
     isLoading,
     error,
     refresh,
+    createRequirement,
   } = useRequirements(project.id);
 
   const [filters, setFilters] = useState<RequirementFilters>({
@@ -72,11 +78,23 @@ export function RequirementsPage() {
     priority: "all",
     status: "all",
   });
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   const filteredRequirements = useMemo(
     () => filterRequirements(requirements, filters),
     [requirements, filters],
   );
+
+  function handleCreateRequirement(input: CreateRequirementInput) {
+    try {
+      const created = createRequirement(input);
+
+      toast.success(`${created.reference} created successfully.`);
+      setCreateDialogOpen(false);
+    } catch {
+      toast.error("Unable to create the requirement.");
+    }
+  }
 
   if (isLoading) {
     return (
@@ -122,6 +140,11 @@ export function RequirementsPage() {
             .
           </p>
         </div>
+
+        <Button onClick={() => setCreateDialogOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
+          Add requirement
+        </Button>
       </div>
 
       <RequirementsStats requirements={requirements} />
@@ -141,6 +164,12 @@ export function RequirementsPage() {
 
         <RequirementsTable requirements={filteredRequirements} />
       </section>
+
+      <CreateRequirementDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        onSubmit={handleCreateRequirement}
+      />
     </div>
   );
 }
