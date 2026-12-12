@@ -64,7 +64,7 @@ function filterRequirements(
   });
 }
 
-export function RequirementsPage() {
+export default function RequirementsPage() {
   const { project } = useOutletContext<ProjectContext>();
 
   // If no project context, show a message and return early
