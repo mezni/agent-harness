@@ -10,6 +10,7 @@ import { RequirementsStats } from "../components/RequirementsStats";
 import { RequirementsFilters } from "../components/RequirementsFilters";
 import { RequirementsTable } from "../components/RequirementsTable";
 import { CreateRequirementDialog } from "../components/CreateRequirementDialog";
+import { RequirementDetails } from "../components/RequirementDetails";
 
 import type {
   CreateRequirementInput,
@@ -79,6 +80,9 @@ export function RequirementsPage() {
     status: "all",
   });
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [selectedRequirement, setSelectedRequirement] =
+    useState<Requirement | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const filteredRequirements = useMemo(
     () => filterRequirements(requirements, filters),
@@ -94,6 +98,11 @@ export function RequirementsPage() {
     } catch {
       toast.error("Unable to create the requirement.");
     }
+  }
+
+  function handleViewRequirement(requirement: Requirement) {
+    setSelectedRequirement(requirement);
+    setDetailsOpen(true);
   }
 
   if (isLoading) {
@@ -162,13 +171,22 @@ export function RequirementsPage() {
           onFiltersChange={setFilters}
         />
 
-        <RequirementsTable requirements={filteredRequirements} />
+        <RequirementsTable
+          requirements={filteredRequirements}
+          onView={handleViewRequirement}
+        />
       </section>
 
       <CreateRequirementDialog
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSubmit={handleCreateRequirement}
+      />
+
+      <RequirementDetails
+        requirement={selectedRequirement}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
       />
     </div>
   );

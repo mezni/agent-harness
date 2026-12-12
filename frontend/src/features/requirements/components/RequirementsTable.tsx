@@ -10,6 +10,7 @@ import { RequirementStatusBadge } from "./RequirementStatusBadge";
 
 interface RequirementsTableProps {
   requirements: Requirement[];
+  onView: (requirement: Requirement) => void;
 }
 
 function formatDate(value: string) {
@@ -35,6 +36,7 @@ const priorityStyles = {
 
 export function RequirementsTable({
   requirements,
+  onView,
 }: RequirementsTableProps) {
   if (requirements.length === 0) {
     return (
@@ -73,7 +75,13 @@ export function RequirementsTable({
                 </td>
 
                 <td className="min-w-64 px-4 py-4">
-                  <p className="font-medium">{requirement.title}</p>
+                  <button
+                    type="button"
+                    onClick={() => onView(requirement)}
+                    className="text-left font-medium hover:text-primary hover:underline"
+                  >
+                    {requirement.title}
+                  </button>
                   <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                     {requirement.description}
                   </p>
