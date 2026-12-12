@@ -11,6 +11,7 @@ import { RequirementsTable } from "../components/RequirementsTable";
 import { CreateRequirementDialog } from "../components/CreateRequirementDialog";
 import { RequirementDetails } from "../components/RequirementDetails";
 import { EditRequirementDialog } from "../components/EditRequirementDialog";
+import { DeleteRequirementDialog } from "../components/DeleteRequirementDialog";
 
 import type {
   CreateRequirementInput,
@@ -88,6 +89,7 @@ export function RequirementsPage() {
     refresh,
     createRequirement,
     updateRequirement,
+    deleteRequirement,
   } = useRequirements(project.id);
 
   const [filters, setFilters] = useState<RequirementFilters>({
@@ -103,6 +105,9 @@ export function RequirementsPage() {
   const [editingRequirement, setEditingRequirement] =
     useState<Requirement | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deletingRequirement, setDeletingRequirement] =
+    useState<Requirement | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const filteredRequirements = useMemo(
     () => filterRequirements(requirements, filters),
@@ -130,6 +135,11 @@ export function RequirementsPage() {
     setEditDialogOpen(true);
   }
 
+  function handleOpenDelete(requirement: Requirement) {
+    setDeletingRequirement(requirement);
+    setDeleteDialogOpen(true);
+  }
+
   function handleEditRequirement(
     requirementId: string,
     input: UpdateRequirementInput,
@@ -150,6 +160,28 @@ export function RequirementsPage() {
       setEditingRequirement(null);
     } catch {
       toast.error("Unable to update the requirement.");
+    }
+  }
+
+  function handleDeleteRequirement(requirementId: string) {
+    try {
+      const deleted = deleteRequirement(requirementId);
+
+      if (!deleted) {
+        toast.error("Requirement not found.");
+        return;
+      }
+
+      toast.success("Requirement deleted successfully.");
+      setDeleteDialogOpen(false);
+      setDeletingRequirement(null);
+
+      if (selectedRequirement?.id === requirementId) {
+        setDetailsOpen(false);
+        setSelectedRequirement(null);
+      }
+    } catch {
+      toast.error("Unable to delete the requirement.");
     }
   }
 
@@ -223,6 +255,7 @@ export function RequirementsPage() {
           requirements={filteredRequirements}
           onView={handleViewRequirement}
           onEdit={handleOpenEdit}
+          onDelete={handleOpenDelete}
         />
       </section>
 
@@ -249,6 +282,19 @@ export function RequirementsPage() {
           }
         }}
         onSubmit={handleEditRequirement}
+      />
+
+      <DeleteRequirementDialog
+        requirement={deletingRequirement}
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open);
+
+          if (!open) {
+            setDeletingRequirement(null);
+          }
+        }}
+        onConfirm={handleDeleteRequirement}
       />
     </div>
   );

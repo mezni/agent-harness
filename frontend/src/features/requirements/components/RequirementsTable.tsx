@@ -12,6 +12,7 @@ interface RequirementsTableProps {
   requirements: Requirement[];
   onView: (requirement: Requirement) => void;
   onEdit: (requirement: Requirement) => void;
+  onDelete: (requirement: Requirement) => void;
 }
 
 function formatDate(value: string) {
@@ -39,6 +40,7 @@ export function RequirementsTable({
   requirements,
   onView,
   onEdit,
+  onDelete,
 }: RequirementsTableProps) {
   if (requirements.length === 0) {
     return (
@@ -112,15 +114,26 @@ export function RequirementsTable({
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onEdit(requirement)}
-                    className="text-sm font-medium text-primary hover:underline"
-                    aria-label={`Edit ${requirement.reference}`}
-                  >
-                    Edit
-                  </button>
-                </td>
+  <div className="inline-flex items-center gap-3">
+    <button
+      type="button"
+      onClick={() => onEdit(requirement)}
+      className="text-sm font-medium text-primary hover:underline"
+      aria-label={`Edit ${requirement.reference}`}
+    >
+      Edit
+    </button>
+
+    <button
+      type="button"
+      onClick={() => onDelete(requirement)}
+      className="text-sm font-medium text-destructive hover:underline"
+      aria-label={`Delete ${requirement.reference}`}
+    >
+      Delete
+    </button>
+  </div>
+</td>
               </tr>
             ))}
           </tbody>
