@@ -127,6 +127,9 @@ export function createRequirement(
   projectId: string,
   input: CreateRequirementInput,
 ): Requirement {
+  // Initialize the project before reading all stored requirements.
+  getRequirements(projectId);
+
   const requirements = readAllRequirements();
 
   const projectRequirements = getRequirements(projectId);
