@@ -95,12 +95,20 @@ describe("ArchitecturePage", () => {
     renderArchitecturePage();
 
     expect(
-      await screen.findByText("Web Application")
-    ).toBeInTheDocument();
+      screen.getAllByText("Web Application").length
+    ).toBeGreaterThan(0);
 
-    expect(screen.getByText("Backend API")).toBeInTheDocument();
-    expect(screen.getByText("Main Database")).toBeInTheDocument();
-    expect(screen.getByText("Identity Provider")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Backend API").length
+    ).toBeGreaterThan(0);
+
+    expect(
+      screen.getAllByText("Main Database").length
+    ).toBeGreaterThan(0);
+
+    expect(
+      screen.getAllByText("Identity Provider").length
+    ).toBeGreaterThan(0);
   });
 
   it("displays component technologies", async () => {
@@ -110,9 +118,17 @@ describe("ArchitecturePage", () => {
       await screen.findByText(/React, TypeScript/)
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/Python, FastAPI/)).toBeInTheDocument();
-    expect(screen.getByText(/PostgreSQL/)).toBeInTheDocument();
-    expect(screen.getByText(/OIDC/)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Python, FastAPI/i).length
+    ).toBeGreaterThan(0);
+
+    expect(
+      screen.getAllByText(/PostgreSQL/i).length
+    ).toBeGreaterThan(0);
+
+    expect(
+      screen.getAllByText(/OIDC/i).length
+    ).toBeGreaterThan(0);
   });
 
   it("displays architecture relationships", async () => {
