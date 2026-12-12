@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import type {
   CreateRequirementInput,
+  Requirement,
   RequirementPriority,
   RequirementType,
 } from "../types/requirement";
@@ -11,25 +11,41 @@ import type {
 interface RequirementFormProps {
   onSubmit: (input: CreateRequirementInput) => void;
   onCancel: () => void;
+  initialValues?: Requirement;
+  submitLabel?: string;
 }
 
 interface FormErrors {
   title?: string;
   description?: string;
+  rationale?: string;
   acceptanceCriteria?: string;
 }
 
 export function RequirementForm({
   onSubmit,
   onCancel,
+  initialValues,
+  submitLabel = "Create requirement",
 }: RequirementFormProps) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [type, setType] = useState<RequirementType>("functional");
-  const [priority, setPriority] =
-    useState<RequirementPriority>("medium");
-  const [rationale, setRationale] = useState("");
-  const [criteria, setCriteria] = useState<string[]>([""]);
+  const [title, setTitle] = useState(initialValues?.title ?? "");
+  const [description, setDescription] = useState(
+    initialValues?.description ?? "",
+  );
+  const [type, setType] = useState<RequirementType>(
+    initialValues?.type ?? "functional",
+  );
+  const [priority, setPriority] = useState<RequirementPriority>(
+    initialValues?.priority ?? "medium",
+  );
+  const [rationale, setRationale] = useState(
+    initialValues?.rationale ?? "",
+  );
+  const [criteria, setCriteria] = useState<string[]>(
+    initialValues?.acceptanceCriteria.length
+      ? [...initialValues.acceptanceCriteria]
+      : [""],
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -53,7 +69,8 @@ export function RequirementForm({
     const nextErrors: FormErrors = {};
 
     if (title.trim().length < 3 || title.trim().length > 150) {
-      nextErrors.title = "Title must contain between 3 and 150 characters.";
+      nextErrors.title =
+        "Title must contain between 3 and 150 characters.";
     }
 
     if (!description.trim() || description.trim().length > 2000) {
@@ -61,9 +78,12 @@ export function RequirementForm({
         "Description is required and must not exceed 2,000 characters.";
     }
 
-    const validCriteria = criteria.filter((item) => item.trim());
+    if (rationale.trim().length > 1000) {
+      nextErrors.rationale =
+        "Rationale must not exceed 1,000 characters.";
+    }
 
-    if (validCriteria.length === 0) {
+    if (!criteria.some((item) => item.trim())) {
       nextErrors.acceptanceCriteria =
         "Add at least one acceptance criterion.";
     }
@@ -147,7 +167,7 @@ export function RequirementForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="requirement-type" className="text-sm font-medium">
-            Type <span className="text-red-600">*</span>
+            Type
           </label>
           <select
             id="requirement-type"
@@ -169,7 +189,7 @@ export function RequirementForm({
             htmlFor="requirement-priority"
             className="text-sm font-medium"
           >
-            Priority <span className="text-red-600">*</span>
+            Priority
           </label>
           <select
             id="requirement-priority"
@@ -198,8 +218,12 @@ export function RequirementForm({
           maxLength={1000}
           rows={3}
           placeholder="Why is this requirement important?"
+          aria-invalid={Boolean(errors.rationale)}
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
         />
+        {errors.rationale && (
+          <p className="text-sm text-red-600">{errors.rationale}</p>
+        )}
       </div>
 
       <div className="space-y-3">
@@ -262,10 +286,9 @@ export function RequirementForm({
           disabled={isSubmitting}
           className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
-          {isSubmitting ? "Creating..." : "Create requirement"}
+          {isSubmitting ? "Saving..." : submitLabel}
         </button>
       </div>
     </form>
   );
 }
-

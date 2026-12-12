@@ -11,6 +11,7 @@ import { RequirementStatusBadge } from "./RequirementStatusBadge";
 interface RequirementsTableProps {
   requirements: Requirement[];
   onView: (requirement: Requirement) => void;
+  onEdit: (requirement: Requirement) => void;
 }
 
 function formatDate(value: string) {
@@ -37,6 +38,7 @@ const priorityStyles = {
 export function RequirementsTable({
   requirements,
   onView,
+  onEdit,
 }: RequirementsTableProps) {
   if (requirements.length === 0) {
     return (
@@ -61,6 +63,7 @@ export function RequirementsTable({
               <th className="px-4 py-3 font-medium">Priority</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Updated</th>
+              <th className="px-4 py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
 
@@ -106,6 +109,17 @@ export function RequirementsTable({
                     <CalendarDays className="h-3.5 w-3.5" />
                     {formatDate(requirement.updatedAt)}
                   </span>
+                </td>
+
+                <td className="whitespace-nowrap px-4 py-4 text-right">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(requirement)}
+                    className="text-sm font-medium text-primary hover:underline"
+                    aria-label={`Edit ${requirement.reference}`}
+                  >
+                    Edit
+                  </button>
                 </td>
               </tr>
             ))}

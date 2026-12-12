@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
 import { toast } from "sonner";
@@ -11,11 +10,13 @@ import { RequirementsFilters } from "../components/RequirementsFilters";
 import { RequirementsTable } from "../components/RequirementsTable";
 import { CreateRequirementDialog } from "../components/CreateRequirementDialog";
 import { RequirementDetails } from "../components/RequirementDetails";
+import { EditRequirementDialog } from "../components/EditRequirementDialog";
 
 import type {
   CreateRequirementInput,
   Requirement,
   RequirementFilters,
+  UpdateRequirementInput,
 } from "../types/requirement";
 
 interface ProjectContext {
@@ -65,12 +66,28 @@ function filterRequirements(
 export function RequirementsPage() {
   const { project } = useOutletContext<ProjectContext>();
 
+  // If no project context, show a message and return early
+  if (!project) {
+    return (
+      <div className="py-12 text-center">
+        <h2 className="text-xl font-semibold">No project selected</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Please select or create a project to view its requirements.
+        </p>
+        <Button onClick={() => window.history.back()}>
+          Go back to projects
+        </Button>
+      </div>
+    );
+  }
+
   const {
     requirements,
     isLoading,
     error,
     refresh,
     createRequirement,
+    updateRequirement,
   } = useRequirements(project.id);
 
   const [filters, setFilters] = useState<RequirementFilters>({
@@ -83,6 +100,9 @@ export function RequirementsPage() {
   const [selectedRequirement, setSelectedRequirement] =
     useState<Requirement | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [editingRequirement, setEditingRequirement] =
+    useState<Requirement | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const filteredRequirements = useMemo(
     () => filterRequirements(requirements, filters),
@@ -103,6 +123,34 @@ export function RequirementsPage() {
   function handleViewRequirement(requirement: Requirement) {
     setSelectedRequirement(requirement);
     setDetailsOpen(true);
+  }
+
+  function handleOpenEdit(requirement: Requirement) {
+    setEditingRequirement(requirement);
+    setEditDialogOpen(true);
+  }
+
+  function handleEditRequirement(
+    requirementId: string,
+    input: UpdateRequirementInput,
+  ) {
+    try {
+      const updated = updateRequirement(requirementId, input);
+
+      if (!updated) {
+        toast.error("Requirement not found.");
+        return;
+      }
+
+      toast.success(
+        `${updated.reference} updated successfully.`,
+      );
+
+      setEditDialogOpen(false);
+      setEditingRequirement(null);
+    } catch {
+      toast.error("Unable to update the requirement.");
+    }
   }
 
   if (isLoading) {
@@ -174,6 +222,7 @@ export function RequirementsPage() {
         <RequirementsTable
           requirements={filteredRequirements}
           onView={handleViewRequirement}
+          onEdit={handleOpenEdit}
         />
       </section>
 
@@ -188,7 +237,19 @@ export function RequirementsPage() {
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
       />
+
+      <EditRequirementDialog
+        requirement={editingRequirement}
+        open={editDialogOpen}
+        onOpenChange={(open) => {
+          setEditDialogOpen(open);
+
+          if (!open) {
+            setEditingRequirement(null);
+          }
+        }}
+        onSubmit={handleEditRequirement}
+      />
     </div>
   );
 }
-
