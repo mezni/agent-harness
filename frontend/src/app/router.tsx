@@ -11,6 +11,7 @@ import ProjectsPage from "@/features/projects/ProjectsPage";
 import ProjectWorkspaceLayout from "@/features/projects/details/ProjectWorkspaceLayout";
 import ProjectOverviewPage from "@/features/projects/details/pages/ProjectOverviewPage";
 import ProjectModulePage from "@/features/projects/details/pages/ProjectModulePage";
+import { RequirementsPage } from "@/features/requirements/pages/RequirementsPage";
 
 import PlaceholderPage from "@/pages/PlaceholderPage";
 
@@ -45,12 +46,7 @@ const router = createBrowserRouter([
           },
           {
             path: "requirements",
-            element: (
-              <ProjectModulePage
-                title="Requirements"
-                description="Capture, organize and manage project requirements."
-              />
-            ),
+            element: <RequirementsPage />,
           },
           {
             path: "architecture",
