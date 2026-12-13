@@ -1,5 +1,5 @@
 
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Network } from "lucide-react";
@@ -80,7 +80,15 @@ export default function ArchitecturePage() {
           </p>
         </div>
 
-        <ArchitectureStatusBadge status={architecture.status} />
+        <div className="flex items-center gap-3">
+          <ArchitectureStatusBadge status={architecture.status} />
+          <Link
+            to="components"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Manage components
+          </Link>
+        </div>
       </div>
 
       <Card>

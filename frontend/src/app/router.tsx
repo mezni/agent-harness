@@ -7,12 +7,13 @@ import {
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardPage from "@/features/dashboard/DashboardPage";
 import ProjectsPage from "@/features/projects/ProjectsPage";
-import ArchitectureComponentDetailsPage from "@/features/architecture/pages/ArchitectureComponentDetailsPage";
 
 import ProjectWorkspaceLayout from "@/features/projects/details/ProjectWorkspaceLayout";
 import ProjectOverviewPage from "@/features/projects/details/pages/ProjectOverviewPage";
 import ProjectModulePage from "@/features/projects/details/pages/ProjectModulePage";
 import ArchitecturePage from "@/features/architecture/pages/ArchitecturePage";
+import ArchitectureComponentsPage from "@/features/architecture/pages/ArchitectureComponentsPage";
+import ArchitectureComponentDetailsPage from "@/features/architecture/pages/ArchitectureComponentDetailsPage";
 import RequirementsPage from "@/features/requirements/pages/RequirementsPage";
 
 import PlaceholderPage from "@/pages/PlaceholderPage";
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
           {
             path: "architecture",
             element: <ArchitecturePage />,
+          },
+          {
+            path: "architecture/components",
+            element: <ArchitectureComponentsPage />,
           },
           {
             path: "architecture/components/:componentId",

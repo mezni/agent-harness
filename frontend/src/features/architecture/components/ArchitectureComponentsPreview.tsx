@@ -2,6 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Boxes } from "lucide-react";
+import { Link } from "react-router";
 
 import type { ArchitectureComponent } from "../types/architecture";
 
@@ -47,7 +48,12 @@ export default function ArchitectureComponentsPreview({
                 className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="font-medium">{component.name}</p>
+                  <Link
+                    to={`components/${component.id}`}
+                    className="font-medium hover:underline"
+                  >
+                    {component.name}
+                  </Link>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {component.responsibility}
                   </p>

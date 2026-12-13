@@ -11,6 +11,7 @@ import type {
   ArchitectureOverview,
   ArchitectureRelationship,
   CreateArchitectureComponentInput,
+  CreateArchitectureRelationshipInput,
   UpdateArchitectureComponentInput,
 } from "../types/architecture";
 
@@ -136,8 +137,8 @@ function validateComponentInput(
     throw new Error("Component name must be between 3 and 100 characters.");
   }
 
-  if (!description || description.length > 1000) {
-    throw new Error("Description is required and must not exceed 1000 characters.");
+  if (description.length > 1000) {
+    throw new Error("Description must not exceed 1000 characters.");
   }
 
   if (!technology || technology.length > 150) {
@@ -264,3 +265,146 @@ export function deleteArchitectureComponent(
   return true;
 }
 
+
+function generateRelationshipId(): string {
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `relationship-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 10)}`
+  );
+}
+
+function validateRelationshipInput(
+  components: ArchitectureComponent[],
+  input: CreateArchitectureRelationshipInput
+): void {
+  if (input.sourceComponentId === input.targetComponentId) {
+    throw new Error(
+      "A component cannot have a relationship with itself."
+    );
+  }
+
+  if (
+    !components.some((component) => component.id === input.sourceComponentId)
+  ) {
+    throw new Error("Source component not found.");
+  }
+
+  if (
+    !components.some((component) => component.id === input.targetComponentId)
+  ) {
+    throw new Error("Target component not found.");
+  }
+
+  if (
+    !["synchronous", "asynchronous", "data_flow", "dependency"].includes(
+      input.type
+    )
+  ) {
+    throw new Error("Invalid relationship type.");
+  }
+
+  if ((input.description ?? "").length > 1000) {
+    throw new Error("Description must not exceed 1000 characters.");
+  }
+
+  if ((input.protocol ?? "").length > 100) {
+    throw new Error("Protocol must not exceed 100 characters.");
+  }
+}
+
+export function createArchitectureRelationship(
+  projectId: string,
+  input: CreateArchitectureRelationshipInput
+): ArchitectureRelationship {
+  const { architecture, components } = getArchitectureOverview(projectId);
+
+  validateRelationshipInput(components, input);
+
+  const now = new Date().toISOString();
+
+  const relationship: ArchitectureRelationship = {
+    id: generateRelationshipId(),
+    architectureId: architecture.id,
+    sourceComponentId: input.sourceComponentId,
+    targetComponentId: input.targetComponentId,
+    type: input.type,
+    description: (input.description ?? "").trim(),
+    protocol: input.protocol?.trim() || undefined,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const store = readStore();
+  store.relationships.push(relationship);
+
+  saveStore(store);
+
+  return relationship;
+}
+
+export function updateArchitectureRelationship(
+  projectId: string,
+  relationshipId: string,
+  input: CreateArchitectureRelationshipInput
+): ArchitectureRelationship {
+  const { architecture, components } = getArchitectureOverview(projectId);
+
+  validateRelationshipInput(components, input);
+
+  const store = readStore();
+
+  const index = store.relationships.findIndex(
+    (relationship) =>
+      relationship.id === relationshipId &&
+      relationship.architectureId === architecture.id
+  );
+
+  if (index === -1) {
+    throw new Error("Architecture relationship not found.");
+  }
+
+  const updated: ArchitectureRelationship = {
+    ...store.relationships[index],
+    sourceComponentId: input.sourceComponentId,
+    targetComponentId: input.targetComponentId,
+    type: input.type,
+    description: (input.description ?? "").trim(),
+    protocol: input.protocol?.trim() || undefined,
+    updatedAt: new Date().toISOString(),
+  };
+
+  store.relationships[index] = updated;
+
+  saveStore(store);
+
+  return updated;
+}
+
+export function deleteArchitectureRelationship(
+  projectId: string,
+  relationshipId: string
+): boolean {
+  const { architecture } = getArchitectureOverview(projectId);
+
+  const store = readStore();
+
+  const nextRelationships = store.relationships.filter(
+    (relationship) =>
+      !(
+        relationship.id === relationshipId &&
+        relationship.architectureId === architecture.id
+      )
+  );
+
+  if (nextRelationships.length === store.relationships.length) {
+    return false;
+  }
+
+  store.relationships = nextRelationships;
+
+  saveStore(store);
+
+  return true;
+}

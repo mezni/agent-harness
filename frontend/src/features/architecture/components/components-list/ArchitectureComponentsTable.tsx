@@ -46,9 +46,7 @@ export function ArchitectureComponentsTable({
               <TableCell>
                 <Button
                   variant="link"
-                  onClick={() =>
-                    navigate(`components/${component.id}`)
-                  }
+                  onClick={() => navigate(component.id)}
                 >
                   {component.name}
                 </Button>

@@ -3,17 +3,21 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   createArchitectureComponent,
+  createArchitectureRelationship,
   deleteArchitectureComponent,
+  deleteArchitectureRelationship,
   getArchitectureOverview,
   initializeArchitecture,
   subscribeToArchitectureUpdates,
   updateArchitectureComponent,
+  updateArchitectureRelationship,
 } from "../data/architecture-store";
 
 import type {
   ArchitectureComponent,
   ArchitectureRelationship,
   CreateArchitectureComponentInput,
+  CreateArchitectureRelationshipInput,
   UpdateArchitectureComponentInput,
 } from "../types/architecture";
 
@@ -31,6 +35,14 @@ interface UseArchitectureComponentsResult {
     input: UpdateArchitectureComponentInput
   ) => ArchitectureComponent;
   deleteComponent: (componentId: string) => boolean;
+  createRelationship: (
+    input: CreateArchitectureRelationshipInput
+  ) => ArchitectureRelationship;
+  updateRelationship: (
+    relationshipId: string,
+    input: CreateArchitectureRelationshipInput
+  ) => ArchitectureRelationship;
+  deleteRelationship: (relationshipId: string) => boolean;
 }
 
 export function useArchitectureComponents(
@@ -146,6 +158,79 @@ export function useArchitectureComponents(
     [projectId]
   );
 
+  const createRelationship = useCallback(
+    (input: CreateArchitectureRelationshipInput) => {
+      try {
+        const relationship = createArchitectureRelationship(
+          projectId,
+          input
+        );
+
+        setError(null);
+        return relationship;
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to create relationship."
+        );
+
+        throw err;
+      }
+    },
+    [projectId]
+  );
+
+  const updateRelationship = useCallback(
+    (
+      relationshipId: string,
+      input: CreateArchitectureRelationshipInput
+    ) => {
+      try {
+        const relationship = updateArchitectureRelationship(
+          projectId,
+          relationshipId,
+          input
+        );
+
+        setError(null);
+        return relationship;
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to update relationship."
+        );
+
+        throw err;
+      }
+    },
+    [projectId]
+  );
+
+  const deleteRelationship = useCallback(
+    (relationshipId: string) => {
+      try {
+        const deleted = deleteArchitectureRelationship(
+          projectId,
+          relationshipId
+        );
+
+        setError(null);
+        return deleted;
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to delete relationship."
+        );
+
+        throw err;
+      }
+    },
+    [projectId]
+  );
+
   return {
     components,
     relationships,
@@ -155,6 +240,9 @@ export function useArchitectureComponents(
     createComponent,
     updateComponent,
     deleteComponent,
+    createRelationship,
+    updateRelationship,
+    deleteRelationship,
   };
 }
 

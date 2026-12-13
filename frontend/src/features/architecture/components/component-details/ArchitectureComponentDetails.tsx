@@ -13,6 +13,9 @@ interface Props {
   onBack: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onAddRelationship: () => void;
+  onEditRelationship: (relationship: ArchitectureRelationship) => void;
+  onDeleteRelationship: (relationship: ArchitectureRelationship) => void;
 }
 
 export function ArchitectureComponentDetails({
@@ -22,6 +25,9 @@ export function ArchitectureComponentDetails({
   onBack,
   onEdit,
   onDelete,
+  onAddRelationship,
+  onEditRelationship,
+  onDeleteRelationship,
 }: Props) {
   return (
     <div className="space-y-8">
@@ -38,6 +44,9 @@ export function ArchitectureComponentDetails({
         componentId={component.id}
         relationships={relationships}
         componentNames={componentNames}
+        onAdd={onAddRelationship}
+        onEdit={onEditRelationship}
+        onDelete={onDeleteRelationship}
       />
     </div>
   );
