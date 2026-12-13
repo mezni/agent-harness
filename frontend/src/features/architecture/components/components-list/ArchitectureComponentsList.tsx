@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useNavigate } from "react";
 import { ArchitectureComponentsToolbar } from "./ArchitectureComponentsToolbar";
 import { ArchitectureComponentsTable } from "./ArchitectureComponentsTable";
 import { ArchitectureComponentsEmptyState } from "./ArchitectureComponentsEmptyState";

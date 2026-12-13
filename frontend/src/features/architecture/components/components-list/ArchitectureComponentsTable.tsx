@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Eye, Pencil, Trash2 } from "lucide-react";
+import { navigate } from "react-router-dom";
 
 import type { ArchitectureComponent } from "../../types/architecture";
 
@@ -40,8 +41,15 @@ export function ArchitectureComponentsTable({
         <TableBody>
           {components.map((component) => (
             <TableRow key={component.id}>
-              <TableCell className="font-medium">
-                {component.name}
+              <TableCell>
+                <Button
+                  variant="link"
+                  onClick={() =>
+                    navigate(`/architecture/components/${component.id}`)
+                  }
+                >
+                  {component.name}
+                </Button>
               </TableCell>
 
               <TableCell>{component.type}</TableCell>

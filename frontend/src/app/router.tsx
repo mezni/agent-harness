@@ -7,6 +7,7 @@ import {
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardPage from "@/features/dashboard/DashboardPage";
 import ProjectsPage from "@/features/projects/ProjectsPage";
+import ArchitectureComponentDetailsPage from "@/features/architecture/pages/ArchitectureComponentDetailsPage";
 
 import ProjectWorkspaceLayout from "@/features/projects/details/ProjectWorkspaceLayout";
 import ProjectOverviewPage from "@/features/projects/details/pages/ProjectOverviewPage";
@@ -99,6 +100,10 @@ const router = createBrowserRouter([
             description="Design and manage solution architecture."
           />
         ),
+      },
+      {
+        path: "architecture/components/:componentId",
+        element: <ArchitectureComponentDetailsPage />,
       },
       {
         path: "security",
