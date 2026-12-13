@@ -1,99 +1,93 @@
-import React from "react";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
+import { cn } from "cn";
 
-export const Select = React.forwardRef<
-  HTMLDivElement,
-  {
-    value?: string;
-    onValueChange?: (value: string) => void;
-    className?: string;
-    placeholder?: string;
-    children?: React.ReactNode;
-  }
->((props, ref) => {
-  const { value, onValueChange, className, placeholder, children } = props;
-  const classes: string[] = ["relative w-full select-none"];
-  if (value) classes.push(`data-[value]=${value}`);
-  if (className) classes.push(className);
-  if (placeholder) classes.push(placeholder);
+const Select = SelectPrimitive.Root;
 
+function SelectTrigger({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Trigger.Props) {
   return (
-    <div
-      role="combobox"
-      aria-label="Select"
-      className={classes.join(" ")}
-      ref={ref}
+    <SelectPrimitive.Trigger
+      data-slot="select-trigger"
+      className={cn(
+        "flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30",
+        className
+      )}
+      {...props}
     >
       {children}
-    </div>
+      <SelectPrimitive.Icon className="shrink-0 opacity-50">
+        <ChevronsUpDownIcon className="size-4" />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
   );
-});
+}
 
-Select.displayName = "Select";
-
-export const SelectTrigger = React.forwardRef<
-  HTMLDivElement,
-  { className?: string }
->((props, ref) => {
-  const { className } = props;
-  const classes: string[] = ["absolute right-0 top-0 p-2"];
-  if (className) classes.push(className);
-
-  return <div className={classes.join(" ")} ref={ref} />;
-});
-
-SelectTrigger.displayName = "SelectTrigger";
-
-export const SelectValue = React.forwardRef<
-  HTMLDivElement,
-  { placeholder: string; className?: string }
->((props, ref) => {
-  const { placeholder, className } = props;
-  const classes: string[] = ["placeholder-white/60", placeholder];
-
-  return <div className={classes.join(" ")} ref={ref} />;
-});
-
-SelectValue.displayName = "SelectValue";
-
-export const SelectContent = React.forwardRef<
-  HTMLDivElement,
-  { className?: string }
->((props, ref) => {
-  const { className } = props;
-  const classes: string[] = [
-    "absolute bottom-full mt-2 w-64 max-h-[300] overflow-auto rounded bg-popover",
-  ];
-  if (className) classes.push(className);
-
-  return <div className={classes.join(" ")} ref={ref} />;
-});
-
-SelectContent.displayName = "SelectContent";
-
-export const SelectItem = React.forwardRef<
-  HTMLButtonElement,
-  {
-    value: string;
-    children: React.ReactNode;
-    onValueChange: (value: string) => void;
-    className?: string;
-  }
->((props, ref) => {
-  const { value, children, onValueChange, className } = props;
-  const classes: string[] = [
-    "relative w-full flex cursor-default select-none items-center rounded-md px-2 py-1.5 text-sm outline-none focus:bg-muted focus:text-foreground",
-  ];
-  if (className) classes.push(className);
-
+function SelectValue({
+  className,
+  ...props
+}: SelectPrimitive.Value.Props) {
   return (
-    <button
-      className={classes.join(" ")}
-      onClick={() => onValueChange(value)}
-      ref={ref}
-    >
-      {children}
-    </button>
+    <SelectPrimitive.Value
+      data-slot="select-value"
+      className={cn("truncate", className)}
+      {...props}
+    />
   );
-});
+}
 
-SelectItem.displayName = "SelectItem";
+function SelectContent({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Popup.Props) {
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Positioner sideOffset={4} className="z-50 outline-none">
+        <SelectPrimitive.Popup
+          data-slot="select-content"
+          className={cn(
+            "max-h-64 min-w-[var(--anchor-width)] overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md outline-none",
+            className
+          )}
+          {...props}
+        >
+          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+        </SelectPrimitive.Popup>
+      </SelectPrimitive.Positioner>
+    </SelectPrimitive.Portal>
+  );
+}
+
+function SelectItem({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Item.Props) {
+  return (
+    <SelectPrimitive.Item
+      data-slot="select-item"
+      className={cn(
+        "relative flex cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 text-sm outline-none data-highlighted:bg-muted data-highlighted:text-foreground",
+        className
+      )}
+      {...props}
+    >
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator className="absolute right-2">
+        <CheckIcon className="size-4" />
+      </SelectPrimitive.ItemIndicator>
+    </SelectPrimitive.Item>
+  );
+}
+
+export {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+};

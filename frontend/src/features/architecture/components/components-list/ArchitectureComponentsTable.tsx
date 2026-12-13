@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Eye, Pencil, Trash2 } from "lucide-react";
-import { navigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import type { ArchitectureComponent } from "../../types/architecture";
 
@@ -25,6 +25,8 @@ export function ArchitectureComponentsTable({
   onEdit,
   onDelete,
 }: ArchitectureComponentsTableProps) {
+  const navigate = useNavigate();
+
   return (
     <div className="overflow-hidden rounded-lg border">
       <Table>
@@ -45,7 +47,7 @@ export function ArchitectureComponentsTable({
                 <Button
                   variant="link"
                   onClick={() =>
-                    navigate(`/architecture/components/${component.id}`)
+                    navigate(`components/${component.id}`)
                   }
                 >
                   {component.name}

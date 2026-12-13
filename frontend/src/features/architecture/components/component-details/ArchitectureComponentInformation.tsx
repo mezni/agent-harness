@@ -16,6 +16,14 @@ export function ArchitectureComponentInformation({
       label: "Description",
       value: component.description || "No description provided.",
     },
+    {
+      label: "Created at",
+      value: new Date(component.createdAt).toLocaleString(),
+    },
+    {
+      label: "Updated at",
+      value: new Date(component.updatedAt).toLocaleString(),
+    },
   ];
 
   return (

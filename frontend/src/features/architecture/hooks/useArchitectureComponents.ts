@@ -12,12 +12,14 @@ import {
 
 import type {
   ArchitectureComponent,
+  ArchitectureRelationship,
   CreateArchitectureComponentInput,
   UpdateArchitectureComponentInput,
 } from "../types/architecture";
 
 interface UseArchitectureComponentsResult {
   components: ArchitectureComponent[];
+  relationships: ArchitectureRelationship[];
   isLoading: boolean;
   error: string | null;
   refresh: () => void;
@@ -35,12 +37,16 @@ export function useArchitectureComponents(
   projectId: string
 ): UseArchitectureComponentsResult {
   const [components, setComponents] = useState<ArchitectureComponent[]>([]);
+  const [relationships, setRelationships] = useState<
+    ArchitectureRelationship[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
     if (!projectId) {
       setComponents([]);
+      setRelationships([]);
       setError("A project ID is required.");
       setIsLoading(false);
       return;
@@ -54,8 +60,10 @@ export function useArchitectureComponents(
 
       const overview = getArchitectureOverview(projectId);
       setComponents(overview.components);
+      setRelationships(overview.relationships);
     } catch (err) {
       setComponents([]);
+      setRelationships([]);
       setError(
         err instanceof Error
           ? err.message
@@ -140,6 +148,7 @@ export function useArchitectureComponents(
 
   return {
     components,
+    relationships,
     isLoading,
     error,
     refresh,

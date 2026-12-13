@@ -1,14 +1,18 @@
-import { useMemo, useState, useNavigate } from "react";
+import { useMemo, useState } from "react";
 import { ArchitectureComponentsToolbar } from "./ArchitectureComponentsToolbar";
 import { ArchitectureComponentsTable } from "./ArchitectureComponentsTable";
 import { ArchitectureComponentsEmptyState } from "./ArchitectureComponentsEmptyState";
 import { ArchitectureComponentsLoading } from "./ArchitectureComponentsLoading";
-import { useArchitecture } from "../hooks/useArchitecture";
+import { ArchitectureComponentDetailsDialog } from "./ArchitectureComponentDetailsDialog";
+import { useArchitectureComponents } from "../../hooks/useArchitectureComponents";
+import { ArchitectureComponentEditDialog } from "../component-form/ArchitectureComponentEditDialog";
+import { ArchitectureComponentDeleteDialog } from "../component-form/ArchitectureComponentDeleteDialog";
 import type { ArchitectureComponent } from "../../types/architecture";
+import type { ArchitectureComponentFormValues } from "../../schemas/architecture-component.schema";
 
 interface ArchitectureComponentsListProps {
   projectId: string;
-  isLoading: boolean;
+  isLoading?: boolean;
   onAdd: () => void;
 }
 
@@ -17,7 +21,12 @@ export function ArchitectureComponentsList({
   isLoading,
   onAdd,
 }: ArchitectureComponentsListProps) {
-  const { data, isLoading: hookIsLoading, refresh } = useArchitecture(projectId);
+  const {
+    components,
+    isLoading: hookIsLoading,
+    updateComponent,
+    deleteComponent,
+  } = useArchitectureComponents(projectId);
 
   // Use the prop isLoading if provided, otherwise fall back to hook state
   const effectiveIsLoading = isLoading ?? hookIsLoading;
@@ -32,28 +41,21 @@ export function ArchitectureComponentsList({
   const [deletingComponent, setDeletingComponent] =
     useState<ArchitectureComponent | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   const filteredComponents = useMemo(() => {
-    if (!data) return [];
+    const query = search.trim().toLowerCase();
 
-    const dataComponents = data?.components ?? [];
-
-    return dataComponents.filter(
-      (component: ArchitectureComponent) => {
-      const query = search.trim().toLowerCase();
-
+    return components.filter((component) => {
       const matchesSearch =
         !query ||
         component.name.toLowerCase().includes(query) ||
         component.technology.toLowerCase().includes(query);
 
-      const matchesType =
-        type === "all" || component.type === type;
+      const matchesType = type === "all" || component.type === type;
 
       return matchesSearch && matchesType;
     });
-  }, [search, type]);
+  }, [components, search, type]);
 
   const handleReset = () => {
     setSearch("");
@@ -64,19 +66,23 @@ export function ArchitectureComponentsList({
     id: string,
     values: ArchitectureComponentFormValues,
   ) => {
-    // Placeholder: close the dialog after successful update
-    // The actual store operation will be implemented when the API is verified
+    updateComponent(id, {
+      name: values.name,
+      type: values.type as ArchitectureComponent["type"],
+      technology: values.technology,
+      responsibility: values.responsibility,
+      description: values.description ?? "",
+    });
+
     setEditingComponent(null);
   };
 
-  const handleDeleteComponent = async (id: string) => {
+  const handleDeleteComponent = (id: string) => {
     setIsDeleting(true);
+
     try {
-      // TODO: Call the existing delete operation from the architecture store
-      // e.g., await deleteArchitectureComponent(id);
-      setEditingComponent(null);
-    } catch (error) {
-      // Error reported, dialog stays open
+      deleteComponent(id);
+      setDeletingComponent(null);
     } finally {
       setIsDeleting(false);
     }
@@ -106,7 +112,6 @@ export function ArchitectureComponentsList({
           }}
           onDelete={(component) => {
             setDeletingComponent(component);
-            setIsDeleting(true);
           }}
         />
       ) : (
@@ -116,28 +121,33 @@ export function ArchitectureComponentsList({
           onReset={handleReset}
         />
       )}
-    </section>
 
-    <ArchitectureComponentEditDialog
-      component={editingComponent}
-      open={Boolean(editingComponent)}
-      onOpenChange={(open) => {
-        if (!open) setEditingComponent(null);
-      }}
-      onSubmit={handleUpdateComponent}
-    />
-  );
-}
-    <ArchitectureComponentDeleteDialog
-      component={deletingComponent}
-      open={Boolean(deletingComponent)}
-      isDeleting={isDeleting}
-      onOpenChange={(open) => {
-        if (!open && !isDeleting) {
-          setDeletingComponent(null);
-        }
-      }}
-      onConfirm={handleDeleteComponent}
-    />
+      <ArchitectureComponentDetailsDialog
+        component={selectedComponent}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+      />
+
+      <ArchitectureComponentEditDialog
+        component={editingComponent}
+        open={Boolean(editingComponent)}
+        onOpenChange={(open) => {
+          if (!open) setEditingComponent(null);
+        }}
+        onSubmit={handleUpdateComponent}
+      />
+
+      <ArchitectureComponentDeleteDialog
+        component={deletingComponent}
+        open={Boolean(deletingComponent)}
+        isDeleting={isDeleting}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setDeletingComponent(null);
+          }
+        }}
+        onConfirm={handleDeleteComponent}
+      />
+    </section>
   );
 }

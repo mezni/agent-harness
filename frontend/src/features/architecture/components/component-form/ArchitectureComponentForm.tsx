@@ -129,10 +129,12 @@ export function ArchitectureComponentForm({
         </label>
         <Select
           value={values.type}
-          onValueChange={(value) => handleChange("type", value)}
-          aria-invalid={Boolean(errors.type)}
+          onValueChange={(value) => handleChange("type", value ?? "")}
         >
-          <SelectTrigger id="component-type">
+          <SelectTrigger
+            id="component-type"
+            aria-invalid={Boolean(errors.type)}
+          >
             <SelectValue placeholder="Select component type" />
           </SelectTrigger>
           <SelectContent>

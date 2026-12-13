@@ -38,7 +38,10 @@ export function ArchitectureComponentsToolbar({
           />
         </div>
 
-        <Select value={type} onValueChange={onTypeChange}>
+        <Select
+          value={type}
+          onValueChange={(value) => onTypeChange(value ?? "all")}
+        >
           <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="All component types" />
           </SelectTrigger>

@@ -55,6 +55,10 @@ const router = createBrowserRouter([
             element: <ArchitecturePage />,
           },
           {
+            path: "architecture/components/:componentId",
+            element: <ArchitectureComponentDetailsPage />,
+          },
+          {
             path: "security",
             element: (
               <ProjectModulePage
@@ -100,10 +104,6 @@ const router = createBrowserRouter([
             description="Design and manage solution architecture."
           />
         ),
-      },
-      {
-        path: "architecture/components/:componentId",
-        element: <ArchitectureComponentDetailsPage />,
       },
       {
         path: "security",

@@ -1,9 +1,15 @@
-import type { ArchitectureComponent } from "../../types/architecture";
+import type {
+  ArchitectureComponent,
+  ArchitectureRelationship,
+} from "../../types/architecture";
 import { ArchitectureComponentHeader } from "./ArchitectureComponentHeader";
 import { ArchitectureComponentInformation } from "./ArchitectureComponentInformation";
+import { ArchitectureComponentRelationships } from "./ArchitectureComponentRelationships";
 
 interface Props {
   component: ArchitectureComponent;
+  relationships: ArchitectureRelationship[];
+  componentNames: Record<string, string>;
   onBack: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -11,6 +17,8 @@ interface Props {
 
 export function ArchitectureComponentDetails({
   component,
+  relationships,
+  componentNames,
   onBack,
   onEdit,
   onDelete,
@@ -25,6 +33,12 @@ export function ArchitectureComponentDetails({
       />
 
       <ArchitectureComponentInformation component={component} />
+
+      <ArchitectureComponentRelationships
+        componentId={component.id}
+        relationships={relationships}
+        componentNames={componentNames}
+      />
     </div>
   );
 }
