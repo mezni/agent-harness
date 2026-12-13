@@ -1,25 +1,55 @@
-
+import { useMemo, useState } from "react";
 import { ArchitectureComponentsToolbar } from "./ArchitectureComponentsToolbar";
 import { ArchitectureComponentsTable } from "./ArchitectureComponentsTable";
+import { useArchitecture } from "../hooks/useArchitecture";
 
-export function ArchitectureComponentsList() {
+interface ArchitectureComponentsListProps {
+  projectId: string;
+}
+
+export function ArchitectureComponentsList({ projectId }: ArchitectureComponentsListProps) {
+  const { data, isLoading, error, refresh } = useArchitecture(projectId);
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("all");
+
+  const filteredComponents = useMemo(() => {
+    if (!data) return [];
+
+    const { components } = data;
+
+    return components.filter((component) => {
+      const query = search.trim().toLowerCase();
+
+      const matchesSearch =
+        !query ||
+        component.name.toLowerCase().includes(query) ||
+        component.technology.toLowerCase().includes(query);
+
+      const matchesType =
+        type === "all" || component.type === type;
+
+      return matchesSearch && matchesType;
+    });
+  }, [search, type, components]);
+
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">
-            Architecture Components
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage the components that make up your solution architecture.
-          </p>
-        </div>
-      </div>
+      <ArchitectureComponentsToolbar
+        search={search}
+        onSearchChange={setSearch}
+        type={type}
+        onTypeChange={setType}
+        onReset={() => {
+          setSearch("");
+          setType("all");
+        }}
+      />
 
-      <ArchitectureComponentsToolbar />
-
-      <ArchitectureComponentsTable />
+      <ArchitectureComponentsTable
+        components={filteredComponents}
+        isLoading={isLoading}
+        error={error}
+      />
     </section>
   );
 }
-
