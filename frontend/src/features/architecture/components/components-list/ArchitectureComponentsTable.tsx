@@ -1,90 +1,91 @@
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Eye, Pencil, Trash2 } from "lucide-react";
+
+import type { ArchitectureComponent } from "../../types/architecture";
 
 interface ArchitectureComponentsTableProps {
-  components: any[];
-  isLoading: boolean;
-  error: string | null;
+  components: ArchitectureComponent[];
+  onView: (component: ArchitectureComponent) => void;
+  onEdit: (component: ArchitectureComponent) => void;
+  onDelete: (component: ArchitectureComponent) => void;
 }
 
 export function ArchitectureComponentsTable({
   components,
-  isLoading,
-  error,
+  onView,
+  onEdit,
+  onDelete,
 }: ArchitectureComponentsTableProps) {
-  if (isLoading) {
-    return (
-      <div className="rounded-lg border">
-        <div className="grid grid-cols-4 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium">
-          <span>Name</span>
-          <span>Type</span>
-          <span>Technology</span>
-          <span>Responsibility</span>
-        </div>
-
-        <div className="px-4 py-12 text-center text-sm text-muted-foreground">
-          Loading components...
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="rounded-lg border bg-red-50 border-red-200 p-4">
-        <p className="text-sm text-red-800">Unable to load components</p>
-        <p className="mt-1 text-sm text-red-700">{error}</p>
-      </div>
-    );
-  }
-
-  if (components.length === 0) {
-    return (
-      <div className="rounded-lg border">
-        <div className="grid grid-cols-4 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium">
-          <span>Name</span>
-          <span>Type</span>
-          <span>Technology</span>
-          <span>Responsibility</span>
-        </div>
-
-        <div className="px-4 py-12 text-center text-sm text-muted-foreground">
-          No components found
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="rounded-lg border">
-      <div className="grid grid-cols-4 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium">
-        <span>Name</span>
-        <span>Type</span>
-        <span>Technology</span>
-        <span>Responsibility</span>
-      </div>
+    <div className="overflow-hidden rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Technology</TableHead>
+            <TableHead>Responsibility</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
 
-      <div className="px-4 py-12 overflow-x-auto text-sm text-muted-foreground">
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th className="text-left">Name</th>
-              <th className="text-left">Type</th>
-              <th className="text-left">Technology</th>
-              <th className="text-left">Responsibility</th>
-            </tr>
-          </thead>
-          <tbody>
-            {components.map((component) => (
-              <tr key={component.id}>
-                <td className="text-left">{component.name}</td>
-                <td className="text-left">{component.type}</td>
-                <td className="text-left">{component.technology}</td>
-                <td className="text-left">{component.responsibility}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+        <TableBody>
+          {components.map((component) => (
+            <TableRow key={component.id}>
+              <TableCell className="font-medium">
+                {component.name}
+              </TableCell>
+
+              <TableCell>{component.type}</TableCell>
+
+              <TableCell>{component.technology}</TableCell>
+
+              <TableCell className="max-w-xs truncate">
+                {component.responsibility}
+              </TableCell>
+
+              <TableCell>
+                <div className="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`View ${component.name}`}
+                    onClick={() => onView(component)}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${component.name}`}
+                    onClick={() => onEdit(component)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete ${component.name}`}
+                    onClick={() => onDelete(component)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
-

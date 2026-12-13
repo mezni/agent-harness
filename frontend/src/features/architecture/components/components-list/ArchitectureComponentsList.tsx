@@ -9,7 +9,7 @@ interface ArchitectureComponentsListProps {
 }
 
 export function ArchitectureComponentsList({ projectId }: ArchitectureComponentsListProps) {
-  const { data, isLoading, error } = useArchitecture(projectId);
+  const { data } = useArchitecture(projectId);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
 
@@ -49,8 +49,9 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
 
       <ArchitectureComponentsTable
         components={filteredComponents}
-        isLoading={isLoading}
-        error={error}
+        onView={(component) => console.log("View:", component.id)}
+        onEdit={(component) => console.log("Edit:", component.id)}
+        onDelete={(component) => console.log("Delete:", component.id)}
       />
     </section>
   );
