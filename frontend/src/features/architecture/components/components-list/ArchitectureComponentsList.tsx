@@ -59,6 +59,15 @@ export function ArchitectureComponentsList({
     setType("all");
   };
 
+  const handleUpdateComponent = (
+    id: string,
+    values: ArchitectureComponentFormValues,
+  ) => {
+    // Placeholder: close the dialog after successful update
+    // The actual store operation will be implemented when the API is verified
+    setEditingComponent(null);
+  };
+
   return (
     <section className="space-y-6">
       <ArchitectureComponentsToolbar
@@ -93,5 +102,14 @@ export function ArchitectureComponentsList({
         />
       )}
     </section>
+
+    <ArchitectureComponentEditDialog
+      component={editingComponent}
+      open={Boolean(editingComponent)}
+      onOpenChange={(open) => {
+        if (!open) setEditingComponent(null);
+      }}
+      onSubmit={handleUpdateComponent}
+    />
   );
 }
