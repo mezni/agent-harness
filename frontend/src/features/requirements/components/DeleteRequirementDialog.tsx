@@ -30,7 +30,7 @@ export function DeleteRequirementDialog({
   }
 
   function handleConfirm() {
-    onConfirm(requirement.id);
+    onConfirm(requirement!.id);
   }
 
   return (

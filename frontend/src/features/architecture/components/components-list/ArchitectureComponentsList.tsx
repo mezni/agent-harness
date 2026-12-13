@@ -2,22 +2,24 @@ import { useMemo, useState } from "react";
 import { ArchitectureComponentsToolbar } from "./ArchitectureComponentsToolbar";
 import { ArchitectureComponentsTable } from "./ArchitectureComponentsTable";
 import { useArchitecture } from "../hooks/useArchitecture";
+import type { ArchitectureComponent } from "../../types/architecture";
 
 interface ArchitectureComponentsListProps {
   projectId: string;
 }
 
 export function ArchitectureComponentsList({ projectId }: ArchitectureComponentsListProps) {
-  const { data, isLoading, error, refresh } = useArchitecture(projectId);
+  const { data, isLoading, error } = useArchitecture(projectId);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
 
   const filteredComponents = useMemo(() => {
     if (!data) return [];
 
-    const { components } = data;
+    const dataComponents = data?.components ?? [];
 
-    return components.filter((component) => {
+    return dataComponents.filter(
+      (component: ArchitectureComponent) => {
       const query = search.trim().toLowerCase();
 
       const matchesSearch =
@@ -30,7 +32,7 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
 
       return matchesSearch && matchesType;
     });
-  }, [search, type, components]);
+  }, [search, type]);
 
   return (
     <section className="space-y-6">

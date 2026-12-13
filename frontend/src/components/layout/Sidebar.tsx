@@ -1,6 +1,5 @@
 
 import {
-  Activity,
   Blocks,
   Calculator,
   FileText,

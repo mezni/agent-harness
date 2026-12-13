@@ -141,7 +141,7 @@ describe("RequirementsPage", () => {
     expect(row).not.toBeNull();
 
     await user.click(
-      within(row).getByRole("button", {
+      within(row!).getByRole("button", {
         name: /delete/i,
       })
     );
