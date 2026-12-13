@@ -12,6 +12,13 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
   const { data } = useArchitecture(projectId);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
+  const [selectedComponent, setSelectedComponent] =
+    useState<ArchitectureComponent | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [editingComponent, setEditingComponent] =
+    useState<ArchitectureComponent | null>(null);
+  const [deletingComponent, setDeletingComponent] =
+    useState<ArchitectureComponent | null>(null);
 
   const filteredComponents = useMemo(() => {
     if (!data) return [];
@@ -49,9 +56,34 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
 
       <ArchitectureComponentsTable
         components={filteredComponents}
-        onView={(component) => console.log("View:", component.id)}
-        onEdit={(component) => console.log("Edit:", component.id)}
-        onDelete={(component) => console.log("Delete:", component.id)}
+        onView={(component) => {
+          setSelectedComponent(component);
+          setDetailsOpen(true);
+        }}
+        onEdit={(component) => {
+          setEditingComponent(component);
+        }}
+        onDelete={(component) => {
+          setDeletingComponent(component);
+        }}
+      />
+
+      {editingComponent && (
+        <p className="text-sm text-muted-foreground">
+          Editing: {editingComponent.name}
+        </p>
+      )}
+
+      {deletingComponent && (
+        <p className="text-sm text-muted-foreground">
+          Selected for deletion: {deletingComponent.name}
+        </p>
+      )}
+
+      <ArchitectureComponentDetailsDialog
+        component={selectedComponent}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
       />
     </section>
   );
