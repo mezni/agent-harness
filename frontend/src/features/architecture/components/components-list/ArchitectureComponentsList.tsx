@@ -1,15 +1,27 @@
 import { useMemo, useState } from "react";
 import { ArchitectureComponentsToolbar } from "./ArchitectureComponentsToolbar";
 import { ArchitectureComponentsTable } from "./ArchitectureComponentsTable";
+import { ArchitectureComponentsEmptyState } from "./ArchitectureComponentsEmptyState";
+import { ArchitectureComponentsLoading } from "./ArchitectureComponentsLoading";
 import { useArchitecture } from "../hooks/useArchitecture";
 import type { ArchitectureComponent } from "../../types/architecture";
 
 interface ArchitectureComponentsListProps {
   projectId: string;
+  isLoading: boolean;
+  onAdd: () => void;
 }
 
-export function ArchitectureComponentsList({ projectId }: ArchitectureComponentsListProps) {
-  const { data } = useArchitecture(projectId);
+export function ArchitectureComponentsList({
+  projectId,
+  isLoading,
+  onAdd,
+}: ArchitectureComponentsListProps) {
+  const { data, isLoading: hookIsLoading, refresh } = useArchitecture(projectId);
+
+  // Use the prop isLoading if provided, otherwise fall back to hook state
+  const effectiveIsLoading = isLoading ?? hookIsLoading;
+
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [selectedComponent, setSelectedComponent] =
@@ -41,6 +53,11 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
     });
   }, [search, type]);
 
+  const handleReset = () => {
+    setSearch("");
+    setType("all");
+  };
+
   return (
     <section className="space-y-6">
       <ArchitectureComponentsToolbar
@@ -48,43 +65,32 @@ export function ArchitectureComponentsList({ projectId }: ArchitectureComponents
         onSearchChange={setSearch}
         type={type}
         onTypeChange={setType}
-        onReset={() => {
-          setSearch("");
-          setType("all");
-        }}
+        onReset={handleReset}
       />
 
-      <ArchitectureComponentsTable
-        components={filteredComponents}
-        onView={(component) => {
-          setSelectedComponent(component);
-          setDetailsOpen(true);
-        }}
-        onEdit={(component) => {
-          setEditingComponent(component);
-        }}
-        onDelete={(component) => {
-          setDeletingComponent(component);
-        }}
-      />
-
-      {editingComponent && (
-        <p className="text-sm text-muted-foreground">
-          Editing: {editingComponent.name}
-        </p>
+      {effectiveIsLoading ? (
+        <ArchitectureComponentsLoading />
+      ) : filteredComponents.length > 0 ? (
+        <ArchitectureComponentsTable
+          components={filteredComponents}
+          onView={(component) => {
+            setSelectedComponent(component);
+            setDetailsOpen(true);
+          }}
+          onEdit={(component) => {
+            setEditingComponent(component);
+          }}
+          onDelete={(component) => {
+            setDeletingComponent(component);
+          }}
+        />
+      ) : (
+        <ArchitectureComponentsEmptyState
+          isFiltered={Boolean(search.trim() || type !== "all")}
+          onAdd={onAdd}
+          onReset={handleReset}
+        />
       )}
-
-      {deletingComponent && (
-        <p className="text-sm text-muted-foreground">
-          Selected for deletion: {deletingComponent.name}
-        </p>
-      )}
-
-      <ArchitectureComponentDetailsDialog
-        component={selectedComponent}
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-      />
     </section>
   );
 }
