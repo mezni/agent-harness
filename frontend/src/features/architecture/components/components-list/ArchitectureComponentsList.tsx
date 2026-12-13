@@ -31,6 +31,7 @@ export function ArchitectureComponentsList({
     useState<ArchitectureComponent | null>(null);
   const [deletingComponent, setDeletingComponent] =
     useState<ArchitectureComponent | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   const filteredComponents = useMemo(() => {
@@ -68,6 +69,19 @@ export function ArchitectureComponentsList({
     setEditingComponent(null);
   };
 
+  const handleDeleteComponent = async (id: string) => {
+    setIsDeleting(true);
+    try {
+      // TODO: Call the existing delete operation from the architecture store
+      // e.g., await deleteArchitectureComponent(id);
+      setEditingComponent(null);
+    } catch (error) {
+      // Error reported, dialog stays open
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <section className="space-y-6">
       <ArchitectureComponentsToolbar
@@ -92,6 +106,7 @@ export function ArchitectureComponentsList({
           }}
           onDelete={(component) => {
             setDeletingComponent(component);
+            setIsDeleting(true);
           }}
         />
       ) : (
@@ -110,6 +125,19 @@ export function ArchitectureComponentsList({
         if (!open) setEditingComponent(null);
       }}
       onSubmit={handleUpdateComponent}
+    />
+  );
+}
+    <ArchitectureComponentDeleteDialog
+      component={deletingComponent}
+      open={Boolean(deletingComponent)}
+      isDeleting={isDeleting}
+      onOpenChange={(open) => {
+        if (!open && !isDeleting) {
+          setDeletingComponent(null);
+        }
+      }}
+      onConfirm={handleDeleteComponent}
     />
   );
 }
