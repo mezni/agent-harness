@@ -31,6 +31,7 @@ export function ArchitectureComponentsList({
     useState<ArchitectureComponent | null>(null);
   const [deletingComponent, setDeletingComponent] =
     useState<ArchitectureComponent | null>(null);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   const filteredComponents = useMemo(() => {
     if (!data) return [];
