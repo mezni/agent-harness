@@ -2,20 +2,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GitBranch } from "lucide-react";
 
+import { relationshipTypeLabels } from "./component-details/relationship-utils";
+
 import type {
   ArchitectureComponent,
   ArchitectureRelationship,
 } from "../types/architecture";
-
-const relationshipLabels: Record<
-  ArchitectureRelationship["type"],
-  string
-> = {
-  synchronous: "Synchronous",
-  asynchronous: "Asynchronous",
-  data_flow: "Data Flow",
-  dependency: "Dependency",
-};
 
 interface Props {
   relationships: ArchitectureRelationship[];
@@ -70,7 +62,7 @@ export default function ArchitectureRelationshipsPreview({
 
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-xs text-muted-foreground">
-                    {relationshipLabels[relationship.type]}
+                    {relationshipTypeLabels[relationship.type]}
                   </span>
 
                   {relationship.protocol && (

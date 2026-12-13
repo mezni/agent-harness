@@ -26,6 +26,25 @@ interface ArchitectureStore {
   relationships: ArchitectureRelationship[];
 }
 
+const LEGACY_RELATIONSHIP_TYPES: Record<
+  string,
+  ArchitectureRelationship["type"]
+> = {
+  synchronous: "communicates-with",
+  asynchronous: "communicates-with",
+  data_flow: "communicates-with",
+  dependency: "depends-on",
+};
+
+function normalizeRelationshipType(
+  type: string
+): ArchitectureRelationship["type"] {
+  return (
+    LEGACY_RELATIONSHIP_TYPES[type] ??
+    (type as ArchitectureRelationship["type"])
+  );
+}
+
 function readStore(): ArchitectureStore {
   const raw = localStorage.getItem(STORAGE_KEY);
 
@@ -38,7 +57,16 @@ function readStore(): ArchitectureStore {
   }
 
   try {
-    return JSON.parse(raw) as ArchitectureStore;
+    const store = JSON.parse(raw) as ArchitectureStore;
+
+    store.relationships = (store.relationships ?? []).map(
+      (relationship) => ({
+        ...relationship,
+        type: normalizeRelationshipType(relationship.type),
+      })
+    );
+
+    return store;
   } catch {
     return {
       architectures: [],
@@ -275,9 +303,18 @@ function generateRelationshipId(): string {
   );
 }
 
+const VALID_RELATIONSHIP_TYPES: ArchitectureRelationship["type"][] = [
+  "depends-on",
+  "communicates-with",
+  "contains",
+  "integrates-with",
+];
+
 function validateRelationshipInput(
   components: ArchitectureComponent[],
-  input: CreateArchitectureRelationshipInput
+  relationships: ArchitectureRelationship[],
+  input: CreateArchitectureRelationshipInput,
+  excludeRelationshipId?: string
 ): void {
   if (input.sourceComponentId === input.targetComponentId) {
     throw new Error(
@@ -297,12 +334,31 @@ function validateRelationshipInput(
     throw new Error("Target component not found.");
   }
 
-  if (
-    !["synchronous", "asynchronous", "data_flow", "dependency"].includes(
-      input.type
-    )
-  ) {
+  if (!VALID_RELATIONSHIP_TYPES.includes(input.type)) {
     throw new Error("Invalid relationship type.");
+  }
+
+  const isDuplicate = relationships.some((relationship) => {
+    if (relationship.id === excludeRelationshipId) return false;
+    if (relationship.type !== input.type) return false;
+
+    const matchesForward =
+      relationship.sourceComponentId === input.sourceComponentId &&
+      relationship.targetComponentId === input.targetComponentId;
+
+    // Communicates-with is symmetric, so the reverse is the same relation.
+    const matchesReverse =
+      input.type === "communicates-with" &&
+      relationship.sourceComponentId === input.targetComponentId &&
+      relationship.targetComponentId === input.sourceComponentId;
+
+    return matchesForward || matchesReverse;
+  });
+
+  if (isDuplicate) {
+    throw new Error(
+      "A relationship of this type already exists between these components."
+    );
   }
 
   if ((input.description ?? "").length > 1000) {
@@ -318,9 +374,10 @@ export function createArchitectureRelationship(
   projectId: string,
   input: CreateArchitectureRelationshipInput
 ): ArchitectureRelationship {
-  const { architecture, components } = getArchitectureOverview(projectId);
+  const { architecture, components, relationships } =
+    getArchitectureOverview(projectId);
 
-  validateRelationshipInput(components, input);
+  validateRelationshipInput(components, relationships, input);
 
   const now = new Date().toISOString();
 
@@ -349,9 +406,18 @@ export function updateArchitectureRelationship(
   relationshipId: string,
   input: CreateArchitectureRelationshipInput
 ): ArchitectureRelationship {
-  const { architecture, components } = getArchitectureOverview(projectId);
+  const {
+    architecture,
+    components,
+    relationships,
+  } = getArchitectureOverview(projectId);
 
-  validateRelationshipInput(components, input);
+  validateRelationshipInput(
+    components,
+    relationships,
+    input,
+    relationshipId
+  );
 
   const store = readStore();
 
@@ -371,7 +437,10 @@ export function updateArchitectureRelationship(
     targetComponentId: input.targetComponentId,
     type: input.type,
     description: (input.description ?? "").trim(),
-    protocol: input.protocol?.trim() || undefined,
+    protocol:
+      input.protocol === undefined
+        ? store.relationships[index].protocol
+        : input.protocol.trim() || undefined,
     updatedAt: new Date().toISOString(),
   };
 

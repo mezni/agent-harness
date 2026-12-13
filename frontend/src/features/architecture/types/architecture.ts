@@ -14,10 +14,10 @@ export type ArchitectureComponentType =
   | "infrastructure";
 
 export type ArchitectureRelationshipType =
-  | "synchronous"
-  | "asynchronous"
-  | "data_flow"
-  | "dependency";
+  | "depends-on"
+  | "communicates-with"
+  | "contains"
+  | "integrates-with";
 
 export interface Architecture {
   id: string;

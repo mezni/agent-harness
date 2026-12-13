@@ -115,8 +115,8 @@ describe("ArchitecturePage", () => {
     renderArchitecturePage();
 
     expect(
-      await screen.findByText(/React, TypeScript/)
-    ).toBeInTheDocument();
+      (await screen.findAllByText(/React, TypeScript/)).length
+    ).toBeGreaterThan(0);
 
     expect(
       screen.getAllByText(/Python, FastAPI/i).length

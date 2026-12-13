@@ -10,6 +10,11 @@ import {
 
 import { Button } from "@/components/ui/button";
 
+import {
+  getComponentRelationships,
+  relationshipTypeLabels,
+} from "./relationship-utils";
+
 import type { ArchitectureRelationship } from "../../types/architecture";
 
 interface Props {
@@ -21,49 +26,154 @@ interface Props {
   onDelete?: (relationship: ArchitectureRelationship) => void;
 }
 
-const relationshipLabels: Record<
+const directionLabels: Record<
   ArchitectureRelationship["type"],
-  { source: string; target: string }
+  { outgoing: string; incoming: string }
 > = {
-  synchronous: {
-    source: "Synchronously calls",
-    target: "Synchronously called by",
+  "depends-on": {
+    outgoing: "Depends on",
+    incoming: "Required by",
   },
-  asynchronous: {
-    source: "Asynchronously messages",
-    target: "Asynchronously messaged by",
+  "communicates-with": {
+    outgoing: "Communicates with",
+    incoming: "Communicates with",
   },
-  data_flow: {
-    source: "Sends data to",
-    target: "Receives data from",
+  contains: {
+    outgoing: "Contains",
+    incoming: "Contained by",
   },
-  dependency: {
-    source: "Depends on",
-    target: "Required by",
+  "integrates-with": {
+    outgoing: "Integrates with",
+    incoming: "Integrated with by",
   },
 };
 
 function RelationshipIcon({
   type,
-  isSource,
+  isOutgoing,
 }: {
   type: ArchitectureRelationship["type"];
-  isSource: boolean;
+  isOutgoing: boolean;
 }) {
   switch (type) {
-    case "synchronous":
-    case "asynchronous":
+    case "communicates-with":
       return <ArrowLeftRight className="h-4 w-4 shrink-0" />;
-    case "data_flow":
-    case "dependency":
-      return isSource ? (
+    case "integrates-with":
+      return <Plug className="h-4 w-4 shrink-0" />;
+    case "depends-on":
+    case "contains":
+    default:
+      return isOutgoing ? (
         <ArrowRight className="h-4 w-4 shrink-0" />
       ) : (
         <ArrowLeft className="h-4 w-4 shrink-0" />
       );
-    default:
-      return <Plug className="h-4 w-4 shrink-0" />;
   }
+}
+
+interface GroupProps {
+  title: string;
+  direction: "outgoing" | "incoming";
+  relationships: ArchitectureRelationship[];
+  componentNames: Record<string, string>;
+  onEdit?: (relationship: ArchitectureRelationship) => void;
+  onDelete?: (relationship: ArchitectureRelationship) => void;
+}
+
+function RelationshipGroup({
+  title,
+  direction,
+  relationships,
+  componentNames,
+  onEdit,
+  onDelete,
+}: GroupProps) {
+  if (relationships.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      <h3 className="text-sm font-medium text-muted-foreground">
+        {title}
+      </h3>
+
+      {relationships.map((relationship) => {
+        const isOutgoing = direction === "outgoing";
+
+        const otherComponentId = isOutgoing
+          ? relationship.targetComponentId
+          : relationship.sourceComponentId;
+
+        const componentName =
+          componentNames[otherComponentId] ?? "Unknown component";
+
+        return (
+          <div
+            key={relationship.id}
+            className="flex items-start gap-3 rounded-md border p-4"
+          >
+            <RelationshipIcon
+              type={relationship.type}
+              isOutgoing={isOutgoing}
+            />
+
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">
+                {isOutgoing
+                  ? directionLabels[relationship.type].outgoing
+                  : directionLabels[relationship.type].incoming}
+              </p>
+
+              <p className="text-sm text-muted-foreground">
+                {componentName}
+              </p>
+
+              <p className="mt-1 text-xs text-muted-foreground">
+                {relationshipTypeLabels[relationship.type]}
+              </p>
+
+              {relationship.protocol && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Protocol: {relationship.protocol}
+                </p>
+              )}
+
+              {relationship.description && (
+                <p className="mt-2 text-sm">
+                  {relationship.description}
+                </p>
+              )}
+            </div>
+
+            {(onEdit || onDelete) && (
+              <div className="flex shrink-0 gap-1">
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Edit relationship"
+                    onClick={() => onEdit(relationship)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                )}
+
+                {onDelete && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete relationship"
+                    onClick={() => onDelete(relationship)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function ArchitectureComponentRelationships({
@@ -74,10 +184,9 @@ export function ArchitectureComponentRelationships({
   onEdit,
   onDelete,
 }: Props) {
-  const relatedRelationships = relationships.filter(
-    (relationship) =>
-      relationship.sourceComponentId === componentId ||
-      relationship.targetComponentId === componentId
+  const { outgoing, incoming } = getComponentRelationships(
+    componentId,
+    relationships
   );
 
   return (
@@ -95,85 +204,29 @@ export function ArchitectureComponentRelationships({
         )}
       </div>
 
-      {relatedRelationships.length === 0 ? (
+      {outgoing.length === 0 && incoming.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No relationships have been defined for this component.
         </p>
       ) : (
-        <div className="space-y-4">
-          {relatedRelationships.map((relationship) => {
-            const isSource =
-              relationship.sourceComponentId === componentId;
+        <div className="space-y-6">
+          <RelationshipGroup
+            title="Outgoing relationships"
+            direction="outgoing"
+            relationships={outgoing}
+            componentNames={componentNames}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
 
-            const otherComponentId = isSource
-              ? relationship.targetComponentId
-              : relationship.sourceComponentId;
-
-            const componentName =
-              componentNames[otherComponentId] ?? "Unknown component";
-
-            const label = relationshipLabels[relationship.type];
-
-            return (
-              <div
-                key={relationship.id}
-                className="flex items-start gap-3 rounded-md border p-4"
-              >
-                <RelationshipIcon
-                  type={relationship.type}
-                  isSource={isSource}
-                />
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">
-                    {isSource ? label.source : label.target}
-                  </p>
-
-                  <p className="text-sm text-muted-foreground">
-                    {componentName}
-                  </p>
-
-                  {relationship.protocol && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      Protocol: {relationship.protocol}
-                    </p>
-                  )}
-
-                  {relationship.description && (
-                    <p className="mt-2 text-sm">
-                      {relationship.description}
-                    </p>
-                  )}
-                </div>
-
-                {(onEdit || onDelete) && (
-                  <div className="flex shrink-0 gap-1">
-                    {onEdit && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Edit relationship"
-                        onClick={() => onEdit(relationship)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    )}
-
-                    {onDelete && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Delete relationship"
-                        onClick={() => onDelete(relationship)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <RelationshipGroup
+            title="Incoming relationships"
+            direction="incoming"
+            relationships={incoming}
+            componentNames={componentNames}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         </div>
       )}
     </section>

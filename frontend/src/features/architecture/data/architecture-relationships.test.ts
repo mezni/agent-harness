@@ -31,7 +31,7 @@ describe("Architecture relationship store", () => {
     return {
       sourceComponentId,
       targetComponentId,
-      type: "dependency",
+      type: "depends-on",
       description: "Requires the other component.",
       protocol: "REST",
       ...overrides,
@@ -50,7 +50,7 @@ describe("Architecture relationship store", () => {
     expect(relationship.architectureId).toBe(
       overview.architecture.id
     );
-    expect(relationship.type).toBe("dependency");
+    expect(relationship.type).toBe("depends-on");
     expect(relationship.protocol).toBe("REST");
   });
 
@@ -77,6 +77,15 @@ describe("Architecture relationship store", () => {
     ).toThrow(/itself/i);
   });
 
+  it("rejects an unknown source component", () => {
+    expect(() =>
+      createArchitectureRelationship(
+        "project-1",
+        buildInput({ sourceComponentId: "missing-component" })
+      )
+    ).toThrow(/source component not found/i);
+  });
+
   it("rejects an unknown target component", () => {
     expect(() =>
       createArchitectureRelationship(
@@ -84,6 +93,77 @@ describe("Architecture relationship store", () => {
         buildInput({ targetComponentId: "missing-component" })
       )
     ).toThrow(/target component not found/i);
+  });
+
+  it("rejects an invalid relationship type", () => {
+    expect(() =>
+      createArchitectureRelationship("project-1", {
+        ...buildInput(),
+        type: "invalid-type" as never,
+      })
+    ).toThrow(/invalid relationship type/i);
+  });
+
+  it("rejects a duplicate relationship", () => {
+    createArchitectureRelationship("project-1", buildInput());
+
+    expect(() =>
+      createArchitectureRelationship("project-1", buildInput())
+    ).toThrow(/already exists/i);
+  });
+
+  it("treats communicates-with as symmetric for duplicates", () => {
+    const { components } = getArchitectureOverview("project-1");
+    const sourceComponentId = components[2].id;
+    const targetComponentId = components[3].id;
+
+    createArchitectureRelationship(
+      "project-1",
+      buildInput({
+        sourceComponentId,
+        targetComponentId,
+        type: "communicates-with",
+      })
+    );
+
+    expect(() =>
+      createArchitectureRelationship(
+        "project-1",
+        buildInput({
+          sourceComponentId: targetComponentId,
+          targetComponentId: sourceComponentId,
+          type: "communicates-with",
+        })
+      )
+    ).toThrow(/already exists/i);
+  });
+
+  it("allows the reverse of a directional relationship", () => {
+    const [sourceComponentId, targetComponentId] = getComponentIds();
+
+    createArchitectureRelationship("project-1", buildInput());
+
+    expect(() =>
+      createArchitectureRelationship(
+        "project-1",
+        buildInput({
+          sourceComponentId: targetComponentId,
+          targetComponentId: sourceComponentId,
+        })
+      )
+    ).not.toThrow();
+  });
+
+  it("preserves the relationship direction", () => {
+    const [sourceComponentId, targetComponentId] = getComponentIds();
+
+    const relationship = createArchitectureRelationship(
+      "project-1",
+      buildInput({ sourceComponentId, targetComponentId })
+    );
+
+    expect(relationship.sourceComponentId).toBe(sourceComponentId);
+    expect(relationship.targetComponentId).toBe(targetComponentId);
   });
 
   it("updates a relationship without changing its identity", () => {
@@ -96,15 +176,15 @@ describe("Architecture relationship store", () => {
       "project-1",
       original.id,
       buildInput({
-        type: "asynchronous",
-        description: "Sends events.",
+        type: "contains",
+        description: "Contains the other component.",
         protocol: "AMQP",
       })
     );
 
     expect(updated.id).toBe(original.id);
     expect(updated.createdAt).toBe(original.createdAt);
-    expect(updated.type).toBe("asynchronous");
+    expect(updated.type).toBe("contains");
     expect(updated.protocol).toBe("AMQP");
   });
 
@@ -122,6 +202,12 @@ describe("Architecture relationship store", () => {
       getArchitectureOverview("project-1").relationships.some(
         (item) => item.id === relationship.id
       )
+    ).toBe(false);
+  });
+
+  it("reports when a relationship does not exist", () => {
+    expect(
+      deleteArchitectureRelationship("project-1", "missing-relationship")
     ).toBe(false);
   });
 

@@ -6,9 +6,9 @@ import { AlertCircle, Network } from "lucide-react";
 
 import { useArchitecture } from "../hooks/useArchitecture";
 import ArchitectureStatusBadge from "../components/ArchitectureStatusBadge";
-import ArchitectureStats from "../components/ArchitectureStats";
 import ArchitectureComponentsPreview from "../components/ArchitectureComponentsPreview";
 import ArchitectureRelationshipsPreview from "../components/ArchitectureRelationshipsPreview";
+import { ArchitectureOverview } from "../components/overview";
 
 interface ProjectContext {
   project: {
@@ -104,9 +104,9 @@ export default function ArchitecturePage() {
         </CardContent>
       </Card>
 
-      <ArchitectureStats
-        componentCount={components.length}
-        relationshipCount={relationships.length}
+      <ArchitectureOverview
+        components={components}
+        relationships={relationships}
       />
 
       <div className="grid gap-6 xl:grid-cols-2">
