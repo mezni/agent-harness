@@ -8,9 +8,9 @@ from agent_harness.infrastructure.cache.redis_client import (
 )
 from agent_harness.infrastructure.messaging.publisher import MessagePublisher
 from agent_harness.infrastructure.messaging.rabbitmq import (
-    RabbitMQPublisher,
     create_rabbitmq_publisher,
 )
+from agent_harness.infrastructure.storage.s3_storage import S3ObjectStorage
 
 
 @dataclass
@@ -18,25 +18,32 @@ class InfrastructureResources:
     redis: Redis
     rabbitmq_connection: AbstractRobustConnection
     message_publisher: MessagePublisher
+    object_storage: S3ObjectStorage
 
     async def close(self) -> None:
-        await self.rabbitmq_connection.close()
-        await self.redis.aclose()
+        try:
+            await self.rabbitmq_connection.close()
+        finally:
+            await self.redis.aclose()
 
 
 async def create_infrastructure_resources() -> InfrastructureResources:
     redis_client = create_redis_client()
     rabbitmq_connection: AbstractRobustConnection | None = None
+    object_storage = S3ObjectStorage()
 
     try:
         await redis_client.ping()
 
         rabbitmq_connection, publisher = await create_rabbitmq_publisher()
 
+        await object_storage.ensure_bucket_exists()
+
         return InfrastructureResources(
             redis=redis_client,
             rabbitmq_connection=rabbitmq_connection,
             message_publisher=publisher,
+            object_storage=object_storage,
         )
 
     except Exception:

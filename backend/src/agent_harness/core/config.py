@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
@@ -59,10 +59,26 @@ class Settings(BaseSettings):
     rabbitmq_exchange_name: str = "agent-harness.events"
 
     s3_endpoint_url: str = "http://localhost:9000"
-    s3_access_key: str = "local_dev_rustfs_access"
-    s3_secret_key: str = "local_dev_rustfs_secret_please_change"
-    s3_bucket: str = "agent-harness-local"
+    s3_access_key: str = Field(
+        default="local_dev_rustfs_access",
+        validation_alias=AliasChoices("S3_ACCESS_KEY", "RUSTFS_ACCESS_KEY"),
+    )
+    s3_secret_key: str = Field(
+        default="local_dev_rustfs_secret_please_change",
+        validation_alias=AliasChoices("S3_SECRET_KEY", "RUSTFS_SECRET_KEY"),
+    )
     s3_region: str = "us-east-1"
+    s3_bucket_name: str = Field(
+        default="agent-harness-artifacts",
+        validation_alias=AliasChoices("S3_BUCKET_NAME", "S3_BUCKET"),
+    )
+    s3_max_upload_size_bytes: int = 50 * 1024 * 1024
+    s3_presigned_url_expiry_seconds: int = 900
+
+    @property
+    def s3_bucket(self) -> str:
+        # Backward-compatible alias for older code paths.
+        return self.s3_bucket_name
 
     @property
     def is_production(self) -> bool:

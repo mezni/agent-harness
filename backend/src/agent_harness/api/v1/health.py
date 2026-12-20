@@ -27,6 +27,10 @@ async def readiness(
         if not rabbitmq_is_connected:
             raise RuntimeError("RabbitMQ connection is unavailable")
 
+        storage_healthy = await request.app.state.infrastructure.object_storage.health_check()
+        if not storage_healthy:
+            raise RuntimeError("Object storage is unavailable")
+
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -38,4 +42,5 @@ async def readiness(
         "database": "healthy",
         "redis": "healthy",
         "rabbitmq": "healthy",
+        "object_storage": "healthy",
     }
