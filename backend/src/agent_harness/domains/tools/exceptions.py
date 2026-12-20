@@ -40,3 +40,20 @@ class ToolExecutionError(ToolDomainError):
 
 class ToolExecutionTimeoutError(ToolExecutionError):
     """Raised when tool execution exceeds its allowed duration."""
+
+
+class ToolRegistryError(ToolDomainError):
+    """Base exception for tool registry failures."""
+
+
+class ToolVersionNotFoundError(ToolNotFoundError):
+    """Raised when a specific tool version cannot be found."""
+
+
+class ToolRegistryConflictError(ToolRegistryError):
+    """Raised when a registry operation conflicts with existing state."""
+
+
+class ToolRegistryUnavailableError(ToolRegistryError):
+    """Raised when registry data cannot be accessed."""
+
