@@ -6,17 +6,30 @@ from .enums import ToolOperationType, ToolRiskLevel
 
 @dataclass(frozen=True)
 class ToolPermission:
-    """A platform-managed permission grant."""
+    """
+    Platform-managed authorization grant.
+
+    This permission must originate from trusted platform
+    administration or policy storage.
+    """
+
+    permission_id: UUID
 
     tenant_id: UUID
+
     subject_id: str
+
     tool_id: str
 
     allowed_operations: frozenset[ToolOperationType]
 
+    agent_id: str | None = None
+
     resource_scope: str | None = None
 
     max_calls_per_execution: int | None = None
+
+    enabled: bool = True
 
 
 @dataclass(frozen=True)

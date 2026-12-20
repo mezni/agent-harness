@@ -93,6 +93,16 @@ class ToolInvocation(BaseModel):
     execution_id: UUID
     tenant_id: UUID
 
+    agent_id: str = Field(
+        min_length=3,
+        max_length=128,
+    )
+    agent_version: str = Field(pattern=SEMVER_PATTERN)
+    resource_identifier: str | None = Field(
+        default=None,
+        max_length=512,
+    )
+
     tool_id: str = Field(pattern=TOOL_ID_PATTERN)
     tool_version: str = Field(pattern=SEMVER_PATTERN)
 
@@ -108,6 +118,11 @@ class ToolInvocation(BaseModel):
     @field_validator("tool_version")
     @classmethod
     def validate_tool_version(cls, value: str) -> str:
+        return validate_semver(value)
+
+    @field_validator("agent_version")
+    @classmethod
+    def validate_agent_version(cls, value: str) -> str:
         return validate_semver(value)
 
 

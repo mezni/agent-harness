@@ -72,6 +72,9 @@ def test_create_tool_invocation():
         invocation_id=uuid4(),
         execution_id=uuid4(),
         tenant_id=uuid4(),
+        agent_id="github-assistant",
+        agent_version="1.0.0",
+        resource_identifier="example/project",
         tool_id="github.read_repository",
         tool_version="1.0.0",
         arguments={"repository": "example/project"},
@@ -79,6 +82,9 @@ def test_create_tool_invocation():
     )
 
     assert invocation.tool_id == "github.read_repository"
+    assert invocation.agent_id == "github-assistant"
+    assert invocation.agent_version == "1.0.0"
+    assert invocation.resource_identifier == "example/project"
     assert invocation.arguments["repository"] == "example/project"
 
 
@@ -88,6 +94,8 @@ def test_tool_invocation_rejects_invalid_identifier():
             invocation_id=uuid4(),
             execution_id=uuid4(),
             tenant_id=uuid4(),
+            agent_id="github-assistant",
+            agent_version="1.0.0",
             tool_id="github.read_repository",
             tool_version="invalid",
             arguments={},

@@ -1,4 +1,3 @@
-
 from collections.abc import Sequence
 
 from agent_harness.domains.tools.contracts import ToolRegistry
@@ -64,9 +63,7 @@ class ToolCatalogService:
             ToolStatus.DRAFT,
             ToolStatus.DEPRECATED,
         ):
-            raise ToolDefinitionValidationError(
-                "Only draft or deprecated tools can be activated."
-            )
+            raise ToolDefinitionValidationError("Only draft or deprecated tools can be activated.")
 
         return await self._registry.update_status(
             tool_id,
@@ -95,4 +92,3 @@ class ToolCatalogService:
             version,
             ToolStatus.DEPRECATED,
         )
-

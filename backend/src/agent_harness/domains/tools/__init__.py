@@ -3,6 +3,7 @@ from .contracts import (
     ToolAuthorizationService,
     ToolExecutionGateway,
     ToolIdentity,
+    ToolPermissionRepository,
     ToolRegistry,
 )
 from .enums import (
@@ -32,6 +33,7 @@ __all__ = [
     "ToolIdentity",
     "ToolInvocation",
     "ToolOperationType",
+    "ToolPermissionRepository",
     "ToolRegistry",
     "ToolRiskLevel",
     "ToolStatus",

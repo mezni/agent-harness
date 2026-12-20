@@ -56,4 +56,3 @@ class ToolRegistryConflictError(ToolRegistryError):
 
 class ToolRegistryUnavailableError(ToolRegistryError):
     """Raised when registry data cannot be accessed."""
-

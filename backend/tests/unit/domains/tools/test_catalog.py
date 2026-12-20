@@ -1,4 +1,3 @@
-
 import pytest
 
 from agent_harness.domains.tools.enums import (
@@ -54,9 +53,7 @@ async def test_registration_requires_draft_status():
     registry = InMemoryToolRegistry()
     service = ToolCatalogService(registry)
 
-    definition = create_definition().model_copy(
-        update={"status": ToolStatus.ACTIVE}
-    )
+    definition = create_definition().model_copy(update={"status": ToolStatus.ACTIVE})
 
     with pytest.raises(ToolDefinitionValidationError):
         await service.register_tool(definition)
@@ -77,4 +74,3 @@ async def test_disable_tool():
     )
 
     assert disabled.status == ToolStatus.DISABLED
-

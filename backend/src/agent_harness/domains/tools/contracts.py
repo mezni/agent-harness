@@ -8,6 +8,7 @@ from .models import (
     ToolExecutionResult,
     ToolInvocation,
 )
+from .policies import ToolPermission
 
 
 class ToolIdentity(Protocol):
@@ -38,6 +39,19 @@ class ToolRegistry(Protocol):
         self,
         tenant_id: UUID | None = None,
     ) -> Sequence[ToolDefinition]: ...
+
+
+class ToolPermissionRepository(Protocol):
+    """Provides platform-managed permission grants."""
+
+    async def find_permissions(
+        self,
+        *,
+        tenant_id: UUID,
+        subject_id: str,
+        tool_id: str,
+        agent_id: str,
+    ) -> Sequence[ToolPermission]: ...
 
 
 class ToolAuthorizationService(Protocol):

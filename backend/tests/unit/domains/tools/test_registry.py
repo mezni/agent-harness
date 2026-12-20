@@ -1,4 +1,3 @@
-
 import pytest
 
 from agent_harness.domains.tools.enums import (
@@ -9,6 +8,7 @@ from agent_harness.domains.tools.enums import (
 )
 from agent_harness.domains.tools.exceptions import (
     ToolAlreadyRegisteredError,
+    ToolDefinitionValidationError,
     ToolNotFoundError,
     ToolRegistryConflictError,
 )
@@ -31,17 +31,13 @@ def create_definition(
         status=status,
         input_schema={
             "type": "object",
-            "properties": {
-                "repository": {"type": "string"}
-            },
+            "properties": {"repository": {"type": "string"}},
             "required": ["repository"],
             "additionalProperties": False,
         },
         output_schema={
             "type": "object",
-            "properties": {
-                "name": {"type": "string"}
-            },
+            "properties": {"name": {"type": "string"}},
             "required": ["name"],
             "additionalProperties": False,
         },
@@ -81,9 +77,7 @@ async def test_different_versions_can_be_registered():
     await registry.register(create_definition("1.0.0"))
     await registry.register(create_definition("1.1.0"))
 
-    versions = await registry.list_versions(
-        "github.read_repository"
-    )
+    versions = await registry.list_versions("github.read_repository")
 
     assert len(versions) == 2
     assert [item.version for item in versions] == [
@@ -125,9 +119,7 @@ async def test_list_active_excludes_draft_tools():
 async def test_disable_tool():
     registry = InMemoryToolRegistry()
 
-    definition = create_definition(
-        status=ToolStatus.ACTIVE
-    )
+    definition = create_definition(status=ToolStatus.ACTIVE)
 
     await registry.register(definition)
 
@@ -144,9 +136,7 @@ async def test_disable_tool():
 async def test_disabled_tool_cannot_be_reactivated():
     registry = InMemoryToolRegistry()
 
-    definition = create_definition(
-        status=ToolStatus.DISABLED
-    )
+    definition = create_definition(status=ToolStatus.DISABLED)
 
     await registry.register(definition)
 
@@ -162,12 +152,7 @@ async def test_disabled_tool_cannot_be_reactivated():
 async def test_invalid_schema_is_rejected():
     registry = InMemoryToolRegistry()
 
-    definition = create_definition().model_copy(
-        update={
-            "input_schema": {"type": "invalid"}
-        }
-    )
+    definition = create_definition().model_copy(update={"input_schema": {"type": "invalid"}})
 
-    with pytest.raises(Exception):
+    with pytest.raises(ToolDefinitionValidationError):
         await registry.register(definition)
-

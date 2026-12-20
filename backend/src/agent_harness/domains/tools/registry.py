@@ -1,4 +1,3 @@
-
 from collections.abc import Sequence
 from threading import RLock
 from uuid import UUID
@@ -23,9 +22,7 @@ class InMemoryToolRegistry(ToolRegistry):
     """
 
     def __init__(self) -> None:
-        self._definitions: dict[
-            tuple[str, str], ToolDefinition
-        ] = {}
+        self._definitions: dict[tuple[str, str], ToolDefinition] = {}
         self._lock = RLock()
 
     async def register(
@@ -42,8 +39,7 @@ class InMemoryToolRegistry(ToolRegistry):
         with self._lock:
             if key in self._definitions:
                 raise ToolAlreadyRegisteredError(
-                    f"Tool '{definition.id}' version "
-                    f"'{definition.version}' is already registered."
+                    f"Tool '{definition.id}' version '{definition.version}' is already registered."
                 )
 
             self._definitions[key] = definition
@@ -56,14 +52,10 @@ class InMemoryToolRegistry(ToolRegistry):
         """Retrieve an exact tool version."""
 
         with self._lock:
-            definition = self._definitions.get(
-                (tool_id, version)
-            )
+            definition = self._definitions.get((tool_id, version))
 
         if definition is None:
-            raise ToolNotFoundError(
-                f"Tool '{tool_id}' version '{version}' was not found."
-            )
+            raise ToolNotFoundError(f"Tool '{tool_id}' version '{version}' was not found.")
 
         return definition
 
@@ -94,23 +86,17 @@ class InMemoryToolRegistry(ToolRegistry):
         with self._lock:
             versions = tuple(
                 definition
-                for (registered_id, _), definition
-                in self._definitions.items()
+                for (registered_id, _), definition in self._definitions.items()
                 if registered_id == tool_id
             )
 
         if not versions:
-            raise ToolNotFoundError(
-                f"Tool '{tool_id}' was not found."
-            )
+            raise ToolNotFoundError(f"Tool '{tool_id}' was not found.")
 
         return tuple(
             sorted(
                 versions,
-                key=lambda item: tuple(
-                    int(part)
-                    for part in item.version.split(".")
-                ),
+                key=lambda item: tuple(int(part) for part in item.version.split(".")),
             )
         )
 
@@ -128,21 +114,14 @@ class InMemoryToolRegistry(ToolRegistry):
             current = self._definitions.get(key)
 
             if current is None:
-                raise ToolNotFoundError(
-                    f"Tool '{tool_id}' version '{version}' was not found."
-                )
+                raise ToolNotFoundError(f"Tool '{tool_id}' version '{version}' was not found.")
 
             if current.status == ToolStatus.DISABLED:
                 if status == ToolStatus.ACTIVE:
-                    raise ToolRegistryConflictError(
-                        "Disabled tools cannot be reactivated."
-                    )
+                    raise ToolRegistryConflictError("Disabled tools cannot be reactivated.")
 
-            updated = current.model_copy(
-                update={"status": status}
-            )
+            updated = current.model_copy(update={"status": status})
 
             self._definitions[key] = updated
 
             return updated
-
