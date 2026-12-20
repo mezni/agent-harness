@@ -9,15 +9,16 @@ serialization before returning results to the agent.
 
 from __future__ import annotations
 
-import pytest
-import httpx
 import uuid
 
+import httpx
+import pytest
+
 from agent_harness.domains.tools.adapters.http.adapter import HttpApiToolAdapter
+from agent_harness.domains.tools.adapters.http.config import HttpToolConfig
 from agent_harness.domains.tools.adapters.http.credentials import (
     NoCredentialResolver,
 )
-from agent_harness.domains.tools.adapters.http.config import HttpToolConfig
 from agent_harness.domains.tools.adapters.http.destination_policy import (
     AllowlistedDestinationPolicy,
 )
@@ -69,6 +70,7 @@ async def test_valid_https_destination(
     invocation,
 ):
     """Valid HTTPS destination with allowlisted host is accepted."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             status_code=200,
@@ -212,6 +214,7 @@ async def test_redirect_response_rejected(
     invocation,
 ):
     """Redirect responses are rejected."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             status_code=302,
@@ -244,6 +247,7 @@ async def test_external_api_returns_500(
     invocation,
 ):
     """External API returning 500 raises sanitized adapter failure."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status_code=500, json={"error": "internal error"})
 
@@ -273,6 +277,7 @@ async def test_external_api_times_out(
     invocation,
 ):
     """External API timeout raises sanitized timeout failure."""
+
     async def handler(request: httpx.Request) -> None:
         raise httpx.TimeoutException("Request timed out")
 
@@ -303,6 +308,7 @@ async def test_invalid_json_response_rejected(
     invocation,
 ):
     """Non-parseable JSON response raises adapter failure."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             status_code=200,
@@ -335,6 +341,7 @@ async def test_non_object_json_response_rejected(
     invocation,
 ):
     """JSON array response (not object) raises adapter failure."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status_code=200, json=[1, 2, 3])
 
@@ -364,6 +371,7 @@ async def test_response_exceeds_byte_limit(
     invocation,
 ):
     """Response exceeding max_response_bytes raises adapter failure."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         large_data = "x" * (2 * 1_048_576 + 1)  # exceeds max_response_bytes=1_048_576
         return httpx.Response(status_code=200, json={"data": large_data})
@@ -470,6 +478,7 @@ async def test_tls_verification_failure(
     invocation,
 ):
     """TLS verification failure causes the request to fail."""
+
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status_code=200, json={"success": True})
 
@@ -535,7 +544,9 @@ async def test_multiple_rest_tools_resolve_individual_adapters(
         return httpx.Response(status_code=200, json={"merged": True})
 
     client = httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda r: first_handler(r) if "github" in r.url.path else second_handler(r)),
+        transport=httpx.MockTransport(
+            lambda r: first_handler(r) if "github" in r.url.path else second_handler(r)
+        ),
         follow_redirects=False,
     )
 

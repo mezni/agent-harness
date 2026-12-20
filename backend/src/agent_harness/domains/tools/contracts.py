@@ -111,6 +111,27 @@ class ToolAdapterRegistry(Protocol):
     ) -> ToolAdapter: ...
 
 
+class McpCredentialResolver(Protocol):
+    """Resolves OAuth 2.1 access tokens for MCP server connections.
+
+    The production implementation must:
+    - Retrieve credentials from the approved secrets manager.
+    - Enforce tenant and subject boundaries.
+    - Support token expiration and refresh.
+    - Never expose tokens to the agent.
+    - Never log authorization headers.
+    - Avoid sharing user-specific credentials between tenants.
+    """
+
+    async def resolve_access_token(
+        self,
+        *,
+        server_id: str,
+        tenant_id: str,
+        subject_id: str,
+    ) -> str: ...
+
+
 class ToolExecutionGateway(Protocol):
     """Central boundary for all tool invocations."""
 

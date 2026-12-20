@@ -1,4 +1,5 @@
 from .contracts import (
+    McpCredentialResolver,
     ToolAdapter,
     ToolAuthorizationService,
     ToolExecutionGateway,
@@ -23,6 +24,7 @@ from .models import (
 
 __all__ = [
     "AuthorizationEffect",
+    "McpCredentialResolver",
     "ToolAdapter",
     "ToolAdapterRegistry",
     "ToolAuthorizationDecision",
