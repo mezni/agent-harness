@@ -133,7 +133,10 @@ class ToolExecutionGatewayService:
                 )
 
             # 5. Resolve adapter only after ALLOW.
-            adapter = self._adapters.get(definition.tool_type.value)
+            adapter = self._adapters.get(
+                tool_id=invocation.tool_id,
+                tool_type=definition.tool_type.value,
+            )
 
             # 6. Execute with the tool's configured timeout.
             try:

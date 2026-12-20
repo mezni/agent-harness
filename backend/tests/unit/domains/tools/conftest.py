@@ -79,7 +79,7 @@ def adapter() -> AsyncMock:
 @pytest.fixture
 def adapter_registry(adapter: AsyncMock) -> InMemoryToolAdapterRegistry:
     registry = InMemoryToolAdapterRegistry()
-    registry.register(adapter)
+    registry.register(tool_id="github.read_repository", tool_type="github", adapter=adapter)
     return registry
 
 

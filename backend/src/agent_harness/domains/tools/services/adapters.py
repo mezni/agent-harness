@@ -13,9 +13,13 @@ class InMemoryToolAdapterRegistry:
         self._adapters: dict[str, ToolAdapter] = {}
         self._lock = RLock()
 
-    def register(self, adapter: ToolAdapter) -> None:
-        tool_type = adapter.tool_type
-
+    def register(
+        self,
+        *,
+        tool_id: str,
+        tool_type: str,
+        adapter: ToolAdapter,
+    ) -> None:
         if not tool_type:
             raise ValueError("Adapter tool_type cannot be empty.")
 
@@ -27,7 +31,12 @@ class InMemoryToolAdapterRegistry:
 
             self._adapters[tool_type] = adapter
 
-    def get(self, tool_type: str) -> ToolAdapter:
+    def get(
+        self,
+        *,
+        tool_id: str,
+        tool_type: str,
+    ) -> ToolAdapter:
         with self._lock:
             adapter = self._adapters.get(tool_type)
 

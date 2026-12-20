@@ -95,9 +95,20 @@ class ToolAdapter(Protocol):
 class ToolAdapterRegistry(Protocol):
     """Contract for resolving technology-specific tool adapters."""
 
-    def register(self, adapter: ToolAdapter) -> None: ...
+    def register(
+        self,
+        *,
+        tool_id: str,
+        tool_type: str,
+        adapter: ToolAdapter,
+    ) -> None: ...
 
-    def get(self, tool_type: str) -> ToolAdapter: ...
+    def get(
+        self,
+        *,
+        tool_id: str,
+        tool_type: str,
+    ) -> ToolAdapter: ...
 
 
 class ToolExecutionGateway(Protocol):

@@ -1,6 +1,5 @@
 from .contracts import (
     ToolAdapter,
-    ToolAdapterRegistry,
     ToolAuthorizationService,
     ToolExecutionGateway,
     ToolIdentity,
