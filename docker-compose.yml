@@ -1,0 +1,159 @@
+
+name: agent-harness
+
+services:
+
+  # ----------------------------------------------------------
+  # PostgreSQL - Primary relational database
+  # ----------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - agent-harness-network
+
+  # ----------------------------------------------------------
+  # Redis - Cache and transient coordination
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+    networks:
+      - agent-harness-network
+
+  # ----------------------------------------------------------
+  # RabbitMQ - Asynchronous messaging
+  # ----------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      test:
+        - CMD
+        - rabbitmq-diagnostics
+        - -q
+        - ping
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+    networks:
+      - agent-harness-network
+
+  # ----------------------------------------------------------
+  # RustFS - S3-compatible object storage
+  # ----------------------------------------------------------
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: info
+
+    ports:
+      - "127.0.0.1:${RUSTFS_API_PORT:-9000}:9000"
+      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
+
+    volumes:
+      - rustfs_data:/data
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:9000/health
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+    networks:
+      - agent-harness-network
+
+
+# ------------------------------------------------------------
+# Persistent volumes
+# ------------------------------------------------------------
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  rustfs_data:
+
+# ------------------------------------------------------------
+# Internal application network
+# ------------------------------------------------------------
+networks:
+  agent-harness-network:
+    driver: bridge
+
