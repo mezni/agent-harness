@@ -2,7 +2,9 @@ from dataclasses import dataclass
 
 from aio_pika.abc import AbstractRobustConnection
 from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncEngine
 
+from agent_harness.core.config import create_database_engines, get_settings
 from agent_harness.infrastructure.cache.redis_client import (
     create_redis_client,
 )
@@ -19,6 +21,7 @@ class InfrastructureResources:
     rabbitmq_connection: AbstractRobustConnection
     message_publisher: MessagePublisher
     object_storage: S3ObjectStorage
+    database_engines: dict[str, AsyncEngine]
 
     async def close(self) -> None:
         try:
@@ -28,6 +31,7 @@ class InfrastructureResources:
 
 
 async def create_infrastructure_resources() -> InfrastructureResources:
+    settings = get_settings()
     redis_client = create_redis_client()
     rabbitmq_connection: AbstractRobustConnection | None = None
     object_storage = S3ObjectStorage()
@@ -39,11 +43,14 @@ async def create_infrastructure_resources() -> InfrastructureResources:
 
         await object_storage.ensure_bucket_exists()
 
+        database_engines = create_database_engines(settings)
+
         return InfrastructureResources(
             redis=redis_client,
             rabbitmq_connection=rabbitmq_connection,
             message_publisher=publisher,
             object_storage=object_storage,
+            database_engines=database_engines,
         )
 
     except Exception:

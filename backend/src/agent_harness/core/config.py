@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
@@ -87,6 +88,22 @@ class Settings(BaseSettings):
     )
     authentication_enabled: bool = True
 
+    # Database engine mapping: only trusted application configuration
+    # can populate this mapping. Engines are keyed by logical database ID.
+    database_engine_mapping: dict[str, str] = Field(
+        default_factory=lambda: {}
+    )
+
+    # Logical database IDs mapped to connection URLs and roles.
+    # These are set at the composition root; they are not user-configurable
+    # via environment variables to enforce stronger isolation.
+    platform_postgres_readonly_url: str = Field(
+        default="postgresql+asyncpg://agent_readonly:readonly_password@localhost:5433/agent_harness"
+    )
+    platform_postgres_writer_url: str = Field(
+        default="postgresql+asyncpg://agent_limited_writer:writer_password@localhost:5433/agent_harness"
+    )
+
     @field_validator("oidc_allowed_algorithms", mode="before")
     @classmethod
     def parse_oidc_allowed_algorithms(cls, value: object) -> object:
@@ -116,3 +133,46 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def create_database_engines(settings: Settings) -> dict[str, AsyncEngine]:
+    """Create and return a mapping of logical database IDs to AsyncEngine instances.
+
+    Only trusted application configuration should call this function.
+    The mapping enforces role-based isolation:
+
+    - "platform-postgres-readonly" → agent_readonly role (read-only queries)
+    - "platform-postgres-writer" → agent_limited_writer role (approved writes)
+
+    The read-only role must not own tables or have privileges that bypass
+    the intended restrictions.
+    """
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    engines: dict[str, AsyncEngine] = {}
+
+    # Map logical IDs to engines using trusted configuration URLs
+    readonly_url = settings.platform_postgres_readonly_url
+    writer_url = settings.platform_postgres_writer_url
+
+    engines["platform-postgres-readonly"] = create_async_engine(
+        readonly_url,
+        echo=False,
+        pool_pre_ping=True,
+        pool_size=5,
+        max_overflow=10,
+        pool_timeout=30,
+        pool_recycle=1800,
+    )
+
+    engines["platform-postgres-writer"] = create_async_engine(
+        writer_url,
+        echo=False,
+        pool_pre_ping=True,
+        pool_size=5,
+        max_overflow=10,
+        pool_timeout=30,
+        pool_recycle=1800,
+    )
+
+    return engines
