@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     redis_key_prefix: str = "agent-harness"
     rabbitmq_exchange_name: str = "agent-harness.events"
 
+    agent_definitions_directory: Path = (
+        REPOSITORY_ROOT / "backend" / "src" / "agent_harness" / "agent_definitions"
+    )
+
     s3_endpoint_url: str = "http://localhost:9000"
     s3_access_key: str = Field(
         default="local_dev_rustfs_access",

@@ -5,7 +5,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from agent_harness.api.v1.router import api_router
+from agent_harness.application.agents.services.agent_catalog_service import (
+    AgentCatalogService,
+)
 from agent_harness.core.config import get_settings
+from agent_harness.domains.agents.registry.registry import AgentRegistry
 from agent_harness.infrastructure.database.session import engine
 from agent_harness.infrastructure.lifecycle import (
     create_infrastructure_resources,
@@ -14,6 +18,13 @@ from agent_harness.infrastructure.lifecycle import (
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+
+    registry = AgentRegistry(settings.agent_definitions_directory)
+    registry.load()
+    application.state.agent_registry = registry
+    application.state.agent_catalog = AgentCatalogService(registry)
+
     infrastructure = await create_infrastructure_resources()
     application.state.infrastructure = infrastructure
     try:
