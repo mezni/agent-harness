@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from typing import Any, Protocol
 from uuid import UUID
 
+from .enums import ToolStatus
 from .models import (
     ToolAuthorizationDecision,
     ToolDefinition,
@@ -40,6 +41,18 @@ class ToolRegistry(Protocol):
         tenant_id: UUID | None = None,
     ) -> Sequence[ToolDefinition]: ...
 
+    async def list_versions(
+        self,
+        tool_id: str,
+    ) -> Sequence[ToolDefinition]: ...
+
+    async def update_status(
+        self,
+        tool_id: str,
+        version: str,
+        status: ToolStatus,
+    ) -> ToolDefinition: ...
+
 
 class ToolPermissionRepository(Protocol):
     """Provides platform-managed permission grants."""
@@ -69,8 +82,7 @@ class ToolAuthorizationService(Protocol):
 class ToolAdapter(Protocol):
     """Contract implemented by technology-specific tool adapters."""
 
-    @property
-    def tool_type(self) -> str: ...
+    tool_type: str
 
     async def execute(
         self,
@@ -78,6 +90,14 @@ class ToolAdapter(Protocol):
     ) -> dict[str, Any]: ...
 
     async def health_check(self) -> bool: ...
+
+
+class ToolAdapterRegistry(Protocol):
+    """Contract for resolving technology-specific tool adapters."""
+
+    def register(self, adapter: ToolAdapter) -> None: ...
+
+    def get(self, tool_type: str) -> ToolAdapter: ...
 
 
 class ToolExecutionGateway(Protocol):

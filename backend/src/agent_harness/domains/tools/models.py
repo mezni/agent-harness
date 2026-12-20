@@ -173,7 +173,7 @@ class ToolExecutionResult(BaseModel):
     output: dict[str, Any] | None = None
 
     error_code: str | None = None
-    error_message: str | None = None
+    message: str | None = None
 
     started_at: datetime
     completed_at: datetime

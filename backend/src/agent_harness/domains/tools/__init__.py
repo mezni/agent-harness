@@ -1,5 +1,6 @@
 from .contracts import (
     ToolAdapter,
+    ToolAdapterRegistry,
     ToolAuthorizationService,
     ToolExecutionGateway,
     ToolIdentity,
@@ -24,6 +25,7 @@ from .models import (
 __all__ = [
     "AuthorizationEffect",
     "ToolAdapter",
+    "ToolAdapterRegistry",
     "ToolAuthorizationDecision",
     "ToolAuthorizationService",
     "ToolDefinition",
