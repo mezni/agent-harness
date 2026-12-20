@@ -23,6 +23,8 @@ class ToolPermission:
 
     allowed_operations: frozenset[ToolOperationType]
 
+    allowed_action_names: frozenset[str] = frozenset()
+
     agent_id: str | None = None
 
     resource_scope: str | None = None

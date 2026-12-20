@@ -134,6 +134,10 @@ class DefaultToolAuthorizationService(ToolAuthorizationService):
             if definition.operation_type not in permission.allowed_operations:
                 continue
 
+            operation_name = invocation.arguments.get("operation")
+            if operation_name not in permission.allowed_action_names:
+                continue
+
             if not self._resource_matches(
                 permission.resource_scope,
                 invocation.resource_identifier,
