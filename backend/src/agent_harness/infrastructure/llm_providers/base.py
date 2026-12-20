@@ -8,11 +8,9 @@ from agent_harness.core.contracts.model_client import (
 
 class LLMProvider(Protocol):
     @property
-    def name(self) -> str:
-        ...
+    def name(self) -> str: ...
 
     async def complete(
         self,
         request: ModelRequest,
-    ) -> ModelResponse:
-        ...
+    ) -> ModelResponse: ...

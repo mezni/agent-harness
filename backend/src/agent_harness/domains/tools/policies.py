@@ -1,0 +1,40 @@
+from dataclasses import dataclass
+from uuid import UUID
+
+from .enums import ToolOperationType, ToolRiskLevel
+
+
+@dataclass(frozen=True)
+class ToolPermission:
+    """A platform-managed permission grant."""
+
+    tenant_id: UUID
+    subject_id: str
+    tool_id: str
+
+    allowed_operations: frozenset[ToolOperationType]
+
+    resource_scope: str | None = None
+
+    max_calls_per_execution: int | None = None
+
+
+@dataclass(frozen=True)
+class ToolPolicyContext:
+    """Trusted attributes supplied to a policy evaluation."""
+
+    tenant_id: UUID
+    subject_id: str
+
+    agent_id: str
+    agent_version: str
+
+    execution_id: UUID
+
+    tool_id: str
+    tool_version: str
+
+    operation_type: ToolOperationType
+    risk_level: ToolRiskLevel
+
+    resource_identifier: str | None = None

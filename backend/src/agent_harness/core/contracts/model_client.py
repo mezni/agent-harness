@@ -41,5 +41,4 @@ class ModelClient(Protocol):
     async def complete(
         self,
         request: ModelRequest,
-    ) -> ModelResponse:
-        ...
+    ) -> ModelResponse: ...

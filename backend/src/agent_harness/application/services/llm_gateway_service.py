@@ -29,14 +29,8 @@ class LLMGatewayService(ModelClient):
         self,
         request: ModelRequest,
     ) -> ModelResponse:
-        if (
-            request.tenant_id is None
-            or request.execution_id is None
-            or request.agent_id is None
-        ):
-            raise PermissionError(
-                "Trusted execution context is required."
-            )
+        if request.tenant_id is None or request.execution_id is None or request.agent_id is None:
+            raise PermissionError("Trusted execution context is required.")
 
         decision = self._router.resolve(request.model_id)
         model = decision.selected_model

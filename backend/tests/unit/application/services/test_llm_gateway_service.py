@@ -74,11 +74,7 @@ def build_service(
 
     tenant_id = uuid4()
     policy = ModelAccessPolicy(
-        {
-            tenant_id: (
-                allowlist if allowlist is not None else frozenset({model.id})
-            )
-        }
+        {tenant_id: (allowlist if allowlist is not None else frozenset({model.id}))}
     )
 
     if providers is None:

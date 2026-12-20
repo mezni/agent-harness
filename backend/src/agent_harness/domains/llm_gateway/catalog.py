@@ -26,11 +26,7 @@ class ModelCatalog:
         return model
 
     def list_enabled(self) -> list[ModelDefinition]:
-        return [
-            model
-            for model in self._models.values()
-            if model.enabled
-        ]
+        return [model for model in self._models.values() if model.enabled]
 
 
 def create_initial_catalog() -> ModelCatalog:
