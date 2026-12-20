@@ -62,7 +62,12 @@ class LangGraphAgentExecutor:
                 started_at=started_at,
             )
 
-        graph = build_agent_graph(self._model_client)
+        graph = build_agent_graph(
+            self._model_client,
+            tenant_id=context.identity.tenant_id,
+            execution_id=context.execution_id,
+            agent_id=definition.id,
+        )
 
         state = {
             "system_prompt": instructions,

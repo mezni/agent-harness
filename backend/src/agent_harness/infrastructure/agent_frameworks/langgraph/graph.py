@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from langgraph.graph import END, START, StateGraph
 
 from agent_harness.core.contracts.model_client import (
@@ -9,7 +11,13 @@ from agent_harness.infrastructure.agent_frameworks.langgraph.state import (
 )
 
 
-def build_agent_graph(model_client: ModelClient):
+def build_agent_graph(
+    model_client: ModelClient,
+    *,
+    tenant_id: UUID | None = None,
+    execution_id: UUID | None = None,
+    agent_id: str | None = None,
+):
     async def invoke_model(
         state: AgentGraphState,
     ) -> dict:
@@ -20,13 +28,16 @@ def build_agent_graph(model_client: ModelClient):
                 model_id=state["model_id"],
                 temperature=state["temperature"],
                 max_tokens=state["max_tokens"],
+                tenant_id=tenant_id,
+                execution_id=execution_id,
+                agent_id=agent_id,
             )
         )
 
         return {
             "response": response.content,
-            "input_tokens": response.input_tokens,
-            "output_tokens": response.output_tokens,
+            "input_tokens": response.usage.input_tokens,
+            "output_tokens": response.usage.output_tokens,
         }
 
     builder = StateGraph(AgentGraphState)
