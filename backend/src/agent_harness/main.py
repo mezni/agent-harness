@@ -6,12 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agent_harness.api.v1.router import api_router
 from agent_harness.core.config import get_settings
+from agent_harness.infrastructure.database.session import engine
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Infrastructure lifecycle hooks will be registered here.
     yield
+    await engine.dispose()
 
 
 def create_application() -> FastAPI:

@@ -1,26 +1,27 @@
-from datetime import UTC, datetime
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import APIRouter
+from agent_harness.infrastructure.database.session import get_db_session
 
-from agent_harness.core.config import get_settings
-
-router = APIRouter(tags=["Health"])
+router = APIRouter(prefix="/health", tags=["Health"])
 
 
-@router.get("/health/live")
+@router.get("/live")
 async def liveness() -> dict[str, str]:
-    return {
-        "status": "alive",
-        "service": "agent-harness-api",
-    }
+    return {"status": "alive"}
 
 
-@router.get("/health/ready")
-async def readiness() -> dict[str, str]:
-    settings = get_settings()
+@router.get("/ready")
+async def readiness(
+    session: AsyncSession = Depends(get_db_session),
+) -> dict[str, str]:
+    try:
+        await session.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database is unavailable",
+        ) from exc
 
-    return {
-        "status": "ready",
-        "environment": settings.app_env,
-        "timestamp": datetime.now(UTC).isoformat(),
-    }
+    return {"status": "ready"}

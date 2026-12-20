@@ -15,7 +15,7 @@ dependencies = [
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
     "redis>=5.2",
-    "sqlalchemy>=2.0",
+    "sqlalchemy[asyncio]>=2.0",
     "aio-pika>=9.5",
     "uvicorn[standard]>=0.34",
 ]
@@ -39,7 +39,9 @@ packages = ["src/agent_harness"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: tests requiring external infrastructure",
+]
 
 [tool.ruff]
 line-length = 100
@@ -58,4 +60,3 @@ indent-style = "space"
 python_version = "3.12"
 strict = true
 mypy_path = "src"
-
