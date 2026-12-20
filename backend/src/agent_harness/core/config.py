@@ -51,9 +51,12 @@ class Settings(BaseSettings):
         "@localhost:5433/agent_harness"
     )
 
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://:local_dev_redis_password@localhost:6379/0"
 
     rabbitmq_url: str = "amqp://agent_harness:local_dev_rabbitmq_password@localhost:5672/"
+
+    redis_key_prefix: str = "agent-harness"
+    rabbitmq_exchange_name: str = "agent-harness.events"
 
     s3_endpoint_url: str = "http://localhost:9000"
     s3_access_key: str = "local_dev_rustfs_access"

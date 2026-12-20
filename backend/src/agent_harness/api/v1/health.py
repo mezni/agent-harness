@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,14 +14,28 @@ async def liveness() -> dict[str, str]:
 
 @router.get("/ready")
 async def readiness(
+    request: Request,
     session: AsyncSession = Depends(get_db_session),
 ) -> dict[str, str]:
     try:
         await session.execute(text("SELECT 1"))
+        await request.app.state.infrastructure.redis.ping()
+
+        rabbitmq_connection = request.app.state.infrastructure.rabbitmq_connection
+
+        rabbitmq_is_connected = not getattr(rabbitmq_connection, "is_closed", True)
+        if not rabbitmq_is_connected:
+            raise RuntimeError("RabbitMQ connection is unavailable")
+
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database is unavailable",
+            detail="One or more infrastructure dependencies are unavailable",
         ) from exc
 
-    return {"status": "ready"}
+    return {
+        "status": "ready",
+        "database": "healthy",
+        "redis": "healthy",
+        "rabbitmq": "healthy",
+    }

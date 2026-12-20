@@ -7,12 +7,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from agent_harness.api.v1.router import api_router
 from agent_harness.core.config import get_settings
 from agent_harness.infrastructure.database.session import engine
+from agent_harness.infrastructure.lifecycle import (
+    create_infrastructure_resources,
+)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    yield
-    await engine.dispose()
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    infrastructure = await create_infrastructure_resources()
+    application.state.infrastructure = infrastructure
+    try:
+        yield
+    finally:
+        await infrastructure.close()
+        await engine.dispose()
 
 
 def create_application() -> FastAPI:
