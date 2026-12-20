@@ -10,7 +10,7 @@ from .exceptions import (
     ToolRegistryConflictError,
 )
 from .models import ToolDefinition
-from .schemas import validate_json_schema
+from .schemas import validate_tool_schemas
 
 
 class InMemoryToolRegistry(ToolRegistry):
@@ -31,8 +31,7 @@ class InMemoryToolRegistry(ToolRegistry):
     ) -> None:
         """Register a new tool definition."""
 
-        validate_json_schema(definition.input_schema)
-        validate_json_schema(definition.output_schema)
+        validate_tool_schemas(definition)
 
         key = (definition.id, definition.version)
 

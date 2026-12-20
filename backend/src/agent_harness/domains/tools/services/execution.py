@@ -1,13 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from datetime import UTC, datetime
 from time import perf_counter
 from typing import Any
-
-from jsonschema import Draft202012Validator
 
 from agent_harness.domains.tools.audit import (
     ToolAuditRecorder,
@@ -30,6 +27,7 @@ from agent_harness.domains.tools.models import (
     ToolExecutionResult,
     ToolInvocation,
 )
+from agent_harness.domains.tools.validation import ToolPayloadValidator
 
 logger = logging.getLogger(__name__)
 
@@ -41,11 +39,13 @@ class ToolExecutionGatewayService:
         authorization_service: ToolAuthorizationService,
         adapter_registry: ToolAdapterRegistry,
         audit_recorder: ToolAuditRecorder,
+        payload_validator: ToolPayloadValidator,
     ) -> None:
         self._registry = registry
         self._authorization = authorization_service
         self._adapters = adapter_registry
         self._audit = audit_recorder
+        self._payload_validator = payload_validator
 
     async def execute(
         self,
@@ -79,18 +79,21 @@ class ToolExecutionGatewayService:
                     start_counter=start_counter,
                 )
 
-            # 3. Validate input against the registered JSON Schema.
-            validator = Draft202012Validator(definition.input_schema)
+            # 3. Validate input using the injected payload validator.
+            input_validation = self._payload_validator.validate_input(
+                definition,
+                invocation.arguments,
+            )
 
-            if not validator.is_valid(invocation.arguments):
+            if not input_validation.valid:
                 return await self._finish(
                     identity=identity,
                     invocation=invocation,
                     definition=definition,
                     decision_effect=AuthorizationEffect.DENY,
                     status=ToolExecutionStatus.REJECTED,
-                    reason_code="INVALID_TOOL_INPUT",
-                    message="The tool input does not match its required schema.",
+                    reason_code=input_validation.error_code,
+                    message="The tool input failed validation.",
                     started_at=started_at,
                     start_counter=start_counter,
                 )
@@ -149,52 +152,21 @@ class ToolExecutionGatewayService:
                     start_counter=start_counter,
                 )
 
-            # 7. Validate output schema.
-            output_validator = Draft202012Validator(definition.output_schema)
+            # 7. Validate output using the injected payload validator.
+            output_validation = self._payload_validator.validate_output(
+                definition,
+                output,
+            )
 
-            if not output_validator.is_valid(output):
+            if not output_validation.valid:
                 return await self._finish(
                     identity=identity,
                     invocation=invocation,
                     definition=definition,
-                    decision_effect=effect,
+                    decision_effect=decision.effect,
                     status=ToolExecutionStatus.FAILED,
-                    reason_code="INVALID_TOOL_OUTPUT",
-                    message="The tool returned an invalid response.",
-                    started_at=started_at,
-                    start_counter=start_counter,
-                )
-
-            # 8. Enforce serialized output size.
-            try:
-                serialized_output = json.dumps(
-                    output,
-                    ensure_ascii=False,
-                    allow_nan=False,
-                    separators=(",", ":"),
-                ).encode("utf-8")
-            except (TypeError, ValueError):
-                return await self._finish(
-                    identity=identity,
-                    invocation=invocation,
-                    definition=definition,
-                    decision_effect=effect,
-                    status=ToolExecutionStatus.FAILED,
-                    reason_code="NON_SERIALIZABLE_TOOL_OUTPUT",
-                    message="The tool returned an unsupported response.",
-                    started_at=started_at,
-                    start_counter=start_counter,
-                )
-
-            if len(serialized_output) > definition.max_output_bytes:
-                return await self._finish(
-                    identity=identity,
-                    invocation=invocation,
-                    definition=definition,
-                    decision_effect=effect,
-                    status=ToolExecutionStatus.FAILED,
-                    reason_code="TOOL_OUTPUT_TOO_LARGE",
-                    message="The tool response exceeded the permitted size.",
+                    reason_code=output_validation.error_code,
+                    message="The tool response failed validation.",
                     started_at=started_at,
                     start_counter=start_counter,
                 )
@@ -203,7 +175,7 @@ class ToolExecutionGatewayService:
                 identity=identity,
                 invocation=invocation,
                 definition=definition,
-                decision_effect=effect,
+                decision_effect=decision.effect,
                 status=ToolExecutionStatus.SUCCEEDED,
                 output=output,
                 started_at=started_at,

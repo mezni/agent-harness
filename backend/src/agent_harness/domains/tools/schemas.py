@@ -8,6 +8,7 @@ from .exceptions import (
     ToolInputValidationError,
     ToolOutputValidationError,
 )
+from .models import ToolDefinition
 
 
 def validate_json_schema(
@@ -20,6 +21,18 @@ def validate_json_schema(
     except SchemaError as exc:
         raise ToolDefinitionValidationError(
             "Tool contains an invalid JSON Schema definition."
+        ) from exc
+
+
+def validate_tool_schemas(definition: ToolDefinition) -> None:
+    """Validate both JSON Schemas registered with a tool definition."""
+
+    try:
+        Draft202012Validator.check_schema(definition.input_schema)
+        Draft202012Validator.check_schema(definition.output_schema)
+    except SchemaError as exc:
+        raise ToolDefinitionValidationError(
+            "Tool definition contains an invalid JSON Schema."
         ) from exc
 
 

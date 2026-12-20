@@ -71,7 +71,7 @@ class ToolDefinition(BaseModel):
 
     max_output_bytes: int = Field(
         default=1_048_576,
-        ge=1024,
+        ge=1,
         le=10_485_760,
     )
 
@@ -79,6 +79,20 @@ class ToolDefinition(BaseModel):
     @classmethod
     def validate_version(cls, value: str) -> str:
         return validate_semver(value)
+
+    @field_validator("timeout_seconds", "max_output_bytes")
+    @classmethod
+    def validate_positive_limits(cls, value: int) -> int:
+        if value <= 0:
+            raise ValueError("Tool limits must be positive.")
+        return value
+
+    @field_validator("input_schema", "output_schema")
+    @classmethod
+    def validate_schema_object(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(value, dict):
+            raise ValueError("Tool schemas must be JSON objects.")
+        return value
 
 
 class ToolInvocation(BaseModel):

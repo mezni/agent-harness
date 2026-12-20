@@ -19,6 +19,7 @@ from agent_harness.domains.tools.services.adapters import (
 from agent_harness.domains.tools.services.execution import (
     ToolExecutionGatewayService,
 )
+from agent_harness.domains.tools.validation import ToolPayloadValidator
 
 
 @pytest.fixture
@@ -130,15 +131,26 @@ def invalid_invocation(tenant_id) -> ToolInvocation:
 
 
 @pytest.fixture
+def payload_validator() -> ToolPayloadValidator:
+    return ToolPayloadValidator(
+        max_input_bytes=256 * 1024,
+        max_output_bytes=1024 * 1024,
+        max_nesting_depth=32,
+    )
+
+
+@pytest.fixture
 def gateway(
     registry: InMemoryToolRegistry,
     authorization_service: AsyncMock,
     adapter_registry: InMemoryToolAdapterRegistry,
     audit_recorder: AsyncMock,
+    payload_validator: ToolPayloadValidator,
 ) -> ToolExecutionGatewayService:
     return ToolExecutionGatewayService(
         registry=registry,
         authorization_service=authorization_service,
         adapter_registry=adapter_registry,
         audit_recorder=audit_recorder,
+        payload_validator=payload_validator,
     )
