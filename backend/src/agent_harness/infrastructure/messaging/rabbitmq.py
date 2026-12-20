@@ -1,5 +1,3 @@
-import json
-
 import aio_pika
 from aio_pika import DeliveryMode, ExchangeType, Message
 from aio_pika.abc import AbstractExchange

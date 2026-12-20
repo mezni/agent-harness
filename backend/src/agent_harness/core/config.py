@@ -75,6 +75,30 @@ class Settings(BaseSettings):
     s3_max_upload_size_bytes: int = 50 * 1024 * 1024
     s3_presigned_url_expiry_seconds: int = 900
 
+    oidc_issuer: str = ""
+    oidc_audience: str = ""
+    oidc_jwks_url: str = ""
+    oidc_allowed_algorithms: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["RS256"]
+    )
+    authentication_enabled: bool = True
+
+    @field_validator("oidc_allowed_algorithms", mode="before")
+    @classmethod
+    def parse_oidc_allowed_algorithms(cls, value: object) -> object:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return []
+            if stripped.startswith("["):
+                import json
+
+                return json.loads(stripped)
+            return [item.strip() for item in stripped.split(",") if item.strip()]
+        return value
+
     @property
     def s3_bucket(self) -> str:
         # Backward-compatible alias for older code paths.

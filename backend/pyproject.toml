@@ -18,6 +18,9 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0",
     "aio-pika>=9.5",
     "uvicorn[standard]>=0.34",
+    "pyjwt>=2.15.1",
+    "cryptography>=51.0.1",
+    "httpx>=0.29.0",
 ]
 
 [dependency-groups]

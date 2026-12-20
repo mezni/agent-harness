@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from agent_harness.core.config import get_settings
 from agent_harness.infrastructure.database.base import Base
 from agent_harness.domains.platform import models as platform_models  # noqa: F401
+from agent_harness.domains.identity import models as identity_models # noqa: F401
 
 config = context.config
 
