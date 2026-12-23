@@ -1,0 +1,3 @@
+- Python 3.11+, annotations de type.
+- Bibliothèque standard d'abord ; pas de nouvelle dépendance sans accord.
+- Chaque route a un test avec TestClient.

@@ -1,0 +1,5 @@
+name: dev-agent
+version: 1.0.0
+description: Ajoute une fonctionnalité à une API FastAPI, avec ses tests.
+instructions: prompts/dev-agent.md
+standards: prompts/project-standards.md

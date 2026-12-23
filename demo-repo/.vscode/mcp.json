@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "agent-factory": { "type": "http", "url": "http://localhost:8001/mcp" }
+  }
+}

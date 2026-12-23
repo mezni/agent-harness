@@ -1,1 +1,0 @@
-export { ArchitectureRelationshipForm } from "./ArchitectureRelationshipForm";
