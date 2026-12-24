@@ -1,9 +1,0 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-main { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
-label { display: block; margin-top: .5rem; }
-textarea, select { width: 100%; box-sizing: border-box; font: inherit; }
-button { margin-top: .5rem; padding: .4rem .8rem; cursor: pointer; }
-pre { overflow-x: auto; padding: .75rem; border: 1px solid #8886; white-space: pre-wrap; }
-#history { list-style: none; padding: 0; }
-#history button { width: 100%; text-align: left; }
-#error { color: #c0392b; }
