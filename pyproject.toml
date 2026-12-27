@@ -7,7 +7,9 @@ authors = [
     { name = "M.Mezni", email = "mamezni@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.5",
+]
 
 [project.scripts]
 agent-platform = "agent_platform:main"
