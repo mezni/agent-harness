@@ -8,4 +8,5 @@ print("sys.path[0]:", sys.path[0])
 print("app in path:", "app" in sys.path)
 
 from app.platform.agent_registry import AgentRegistry
+
 print("Import succeeded!")

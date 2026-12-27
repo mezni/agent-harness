@@ -10,4 +10,5 @@ sys.path.insert(0, inserted_path)
 print(f"DEBUG: sys.path[0] = {sys.path[0]}", file=sys.stderr)
 
 from app.platform.agent_registry import AgentRegistry
+
 print("Import succeeded!", file=sys.stderr)

@@ -17,9 +17,7 @@ class AgentRegistry:
 
     def _load_catalog(self) -> list[dict[str, Any]]:
         if not self.catalog_path.is_file():
-            raise FileNotFoundError(
-                f"Agent catalog not found: {self.catalog_path}"
-            )
+            raise FileNotFoundError(f"Agent catalog not found: {self.catalog_path}")
 
         with self.catalog_path.open(encoding="utf-8") as file:
             catalog = yaml.safe_load(file)
@@ -70,8 +68,4 @@ class AgentRegistry:
 
     def list_active_agents(self) -> list[dict[str, Any]]:
         """Return agents with active lifecycle status."""
-        return [
-            agent
-            for agent in self.agents
-            if agent.get("status") == "active"
-        ]
+        return [agent for agent in self.agents if agent.get("status") == "active"]
