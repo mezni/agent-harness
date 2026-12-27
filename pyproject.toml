@@ -22,8 +22,16 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "setuptools>=84.2.1",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["sample-project/python-app"]
 testpaths = ["sample-project/python-app/tests"]
+
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.uv]
+package = true
