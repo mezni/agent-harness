@@ -4,7 +4,7 @@ from typing import Any
 import yaml
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[3]
 CATALOG_FILE = ROOT_DIR / "catalog/agents/agents.yaml"
 
 

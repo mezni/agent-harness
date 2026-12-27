@@ -1,13 +1,13 @@
 import sys
-import os
+from pathlib import Path
 
-# Add project root to path so `app.*` imports work regardless of CWD
-# Ensure the project root (parent of scripts/) is on sys.path
-project_root = os.path.join(os.path.dirname(os.path.dirname(__file__)))
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+# Add project root to path so `agent_platform.*` imports work regardless of CWD
+# __file__ resolves to the scripts/ directory; go up two levels to project root
+_project_root = str(Path(__file__).resolve().parent.parent)
+if _project_root not in sys.path:
+    sys.path.insert(0, _project_root)
 
-from app.platform.agent_registry import AgentRegistry
+from agent_platform.platform.agent_registry import AgentRegistry
 
 
 def main() -> None:
