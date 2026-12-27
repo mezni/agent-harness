@@ -1,4 +1,7 @@
 from pathlib import Path
+import json
+
+from agent_platform.platform.audit_service import AuditService
 
 import pytest
 
@@ -99,3 +102,106 @@ def test_build_context_for_unknown_client(
             client_id="client-unknown",
             capability="security-review",
         )
+
+
+def test_successful_execution_context_is_audited(
+    tmp_path: Path,
+) -> None:
+    catalog_file = tmp_path / "agents.yaml"
+    catalog_file.write_text(
+        """
+kind: AgentCatalog
+agents:
+  - id: python-security-reviewer
+    name: Python Security Reviewer
+    version: 1.0.0
+    capabilities:
+      - security-review
+    supported_clients:
+      - client-alpha
+    status: active
+""",
+        encoding="utf-8",
+    )
+
+    knowledge_dir = tmp_path / "clients"
+    knowledge_dir.mkdir()
+
+    (knowledge_dir / "client-alpha-rules.md").write_text(
+        "# Client Alpha Rules",
+        encoding="utf-8",
+    )
+
+    audit_file = tmp_path / "logs" / "audit.jsonl"
+    audit = AuditService(audit_file)
+
+    registry = AgentRegistry(catalog_path=catalog_file)
+    router = AgentRouter(registry)
+    resolver = ClientContextResolver(knowledge_dir=knowledge_dir)
+
+    builder = AgentExecutionContextBuilder(
+        router=router,
+        client_context_resolver=resolver,
+        audit_service=audit,
+    )
+
+    builder.build("client-alpha", "security-review")
+
+    events = [
+        json.loads(line) for line in audit_file.read_text(encoding="utf-8").splitlines()
+    ]
+
+    assert len(events) == 1
+    assert events[0]["event_type"] == ("agent.execution_context.created")
+    assert events[0]["details"]["agent_id"] == ("python-security-reviewer")
+
+
+def test_failed_routing_is_audited(tmp_path: Path) -> None:
+    catalog_file = tmp_path / "agents.yaml"
+    catalog_file.write_text(
+        """
+kind: AgentCatalog
+agents:
+  - id: python-security-reviewer
+    name: Python Security Reviewer
+    version: 1.0.0
+    capabilities:
+      - security-review
+    supported_clients:
+      - client-alpha
+    status: active
+""",
+        encoding="utf-8",
+    )
+
+    knowledge_dir = tmp_path / "clients"
+    knowledge_dir.mkdir()
+
+    (knowledge_dir / "client-alpha-rules.md").write_text(
+        "# Client Alpha Rules",
+        encoding="utf-8",
+    )
+
+    audit_file = tmp_path / "logs" / "audit.jsonl"
+    audit = AuditService(audit_file)
+
+    registry = AgentRegistry(catalog_path=catalog_file)
+    router = AgentRouter(registry)
+    resolver = ClientContextResolver(knowledge_dir=knowledge_dir)
+
+    builder = AgentExecutionContextBuilder(
+        router=router,
+        client_context_resolver=resolver,
+        audit_service=audit,
+    )
+
+    with pytest.raises(LookupError):
+        builder.build("client-alpha", "unknown-capability")
+
+    events = [
+        json.loads(line) for line in audit_file.read_text(encoding="utf-8").splitlines()
+    ]
+
+    assert len(events) == 1
+    assert events[0]["event_type"] == "agent.routing.failed"
+    assert events[0]["details"]["reason"] == "no_eligible_agent"

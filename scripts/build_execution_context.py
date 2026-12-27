@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from agent_platform.platform.audit_service import AuditService
 from agent_platform.platform.agent_registry import AgentRegistry
 from agent_platform.platform.agent_router import AgentRouter
 from agent_platform.platform.client_context import (
@@ -13,10 +16,12 @@ def main() -> None:
     router = AgentRouter(registry)
 
     context_resolver = ClientContextResolver()
+    audit_service = AuditService(audit_file=Path("logs/platform-audit.jsonl"))
 
     builder = AgentExecutionContextBuilder(
         router=router,
         client_context_resolver=context_resolver,
+        audit_service=audit_service,
     )
 
     execution_context = builder.build(

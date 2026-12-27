@@ -35,9 +35,7 @@ def test_audit_event_is_valid_json(tmp_path: Path) -> None:
         details={"agent_id": "python-architect"},
     )
 
-    saved_event = json.loads(
-        audit_file.read_text(encoding="utf-8").strip()
-    )
+    saved_event = json.loads(audit_file.read_text(encoding="utf-8").strip())
 
     assert saved_event["event_type"] == "agent.routed"
     assert saved_event["details"]["agent_id"] == "python-architect"

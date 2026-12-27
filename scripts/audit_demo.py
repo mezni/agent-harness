@@ -22,9 +22,7 @@ def main() -> None:
         client_context_resolver=resolver,
     )
 
-    audit = AuditService(
-        audit_file=Path("logs/platform-audit.jsonl")
-    )
+    audit = AuditService(audit_file=Path("logs/platform-audit.jsonl"))
 
     context = builder.build(
         client_id="client-alpha",
