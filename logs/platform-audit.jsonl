@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-27T16:56:06.574662+00:00", "event_type": "agent.execution_context.created", "client_id": "client-alpha", "details": {"agent_id": "python-security-reviewer", "agent_version": "1.0.0", "capability": "security-review"}}
