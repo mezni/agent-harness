@@ -13,6 +13,7 @@ members = [
     "agent-control-plane",
     "agent-guardrails",
     "agent-harness-workspace",
+    "agent-publisher",
     "spike-copilot-shell",
 ]
 
@@ -65,6 +66,23 @@ requires-dist = [{ name = "pydantic", specifier = ">=2.7" }]
 name = "agent-harness-workspace"
 version = "0.1.0"
 source = { virtual = "." }
+
+[[package]]
+name = "agent-publisher"
+version = "0.1.0"
+source = { editable = "services/publisher" }
+dependencies = [
+    { name = "agent-contracts" },
+    { name = "fastapi" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "agent-contracts", editable = "packages/contracts" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "pydantic", specifier = ">=2.7" },
+]
 
 [[package]]
 name = "annotated-doc"

@@ -9,6 +9,7 @@ members = [
   "packages/contracts",
   "packages/guardrails",
   "services/control-plane",
+  "services/publisher",
   "spikes/copilot_sdk_shell",
 ]
 
@@ -19,5 +20,6 @@ pythonpath = [
   "packages/contracts/src",
   "packages/guardrails/src",
   "services/control-plane/src",
+  "services/publisher/src",
 ]
 
