@@ -1,0 +1,68 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments & uv
+.venv/
+venv/
+ENV/
+.uv/
+uv.lock.bak
+
+# Build & packaging artifacts
+build/
+dist/
+*.egg-info/
+*.whl
+*.tar.gz
+.eggs/
+.hatch/
+
+# Testing, coverage & static analysis
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Node / React / TypeScript / Vite portals
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+apps/**/dist/
+apps/**/build/
+*.local
+
+# Environment files & local secrets (never commit keys or tokens)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+.azure/
+
+# Spike & sandbox scratch outputs
+spikes/**/spike_report.json
+spikes/**/.artifacts/
+sandbox_runs/
+*.log
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+

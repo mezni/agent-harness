@@ -98,7 +98,9 @@ def configure_telemetry(service_name: str) -> None:
     os.environ.setdefault("OTEL_SERVICE_NAME", service_name)
     logging.basicConfig(
         level=logging.INFO,
-        format='{"ts":"%(asctime)s","level":"%(levelname)s","service":"' + service_name + '","msg":"%(message)s"}',
+        format='{"ts":"%(asctime)s","level":"%(levelname)s","service":"'
+        + service_name
+        + '","msg":"%(message)s"}',
     )
 
     if os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
@@ -107,7 +109,9 @@ def configure_telemetry(service_name: str) -> None:
         configure_azure_monitor()
 
 
-def attach_run_context(*, run_id: str, tenant_id: str, team: str, agent_name: str) -> None:
+def attach_run_context(
+    *, run_id: str, tenant_id: str, team: str, agent_name: str
+) -> None:
     span = trace.get_current_span()
     if span and span.is_recording():
         span.set_attribute("agent_harness.run_id", run_id)

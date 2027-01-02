@@ -1,0 +1,22 @@
+[project]
+name = "agent-harness-workspace"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+  "packages/contracts",
+  "packages/guardrails",
+  "services/control-plane",
+  "spikes/copilot_sdk_shell",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = [
+  "packages/contracts/src",
+  "packages/guardrails/src",
+]
+
