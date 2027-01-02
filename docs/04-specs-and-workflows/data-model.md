@@ -106,7 +106,7 @@ Recorded by `publisher` after pushing `agent/<run_id>` and opening the GitHub PR
 
 | Entity | Partition / Scope Key | Key Constraints & Invariants |
 | :--- | :--- | :--- |
-| `agent_kill_switches` | (`tenant_id`, `agent_name`) | Checked before `POST /runs` and before publisher dispatch; effective in < 1 min without redeploy. |
+| `agent_kill_switches` | (`tenant_id`, `agent_name`) | Checked before `POST /v1/runs` and before publisher dispatch; effective in < 1 min without redeploy. |
 | `runs` | `tenant_id` (query-enforced) | State machine enforced via `status` check; `mode` in (`'managed'`, `'vscode_submit'`). |
 | `sandbox_attestations` | `run_id` (FK → `runs`) | Written exclusively by the external sandbox supervisor (never via `worker`). |
 | `approvals` | `run_id`, `tenant_id` | `CHECK (approver_id <> requester_id)` enforces SoD at DB level (`403 SOD_VIOLATION` at API). |

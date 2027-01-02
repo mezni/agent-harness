@@ -44,7 +44,7 @@ Every service exports **traces**, **metrics**, and **structured JSON logs** usin
 | `control-plane` | `8000` | `GET /healthz`, `GET /readyz` | `Entra ID` OIDC auth, `tenant_id` scoping, kill switch, `SoD`, `bundle_sha256`, `audit_trail` |
 | `worker` | `8001` | `GET /healthz` | `Copilot SDK` orchestration (no local shell); propagates `traceparent` + `run_id` |
 | `mcp-gateway` | `8002` | `GET /healthz` | Allowlisted MCP tools + 3-point fail-closed `packages/guardrails` |
-| `sandbox_supervisor` | `8003` | `GET /healthz` | Launches offline `ACA Jobs` sandbox; attests directly to `control-plane` |
+| `sandbox-supervisor` | `8003` | `GET /healthz` | Launches offline `ACA Jobs` sandbox; attests directly to `control-plane` |
 | `publisher` | `8004` | `GET /healthz` | `Key Vault` GitHub App tokens, `agent/*` push, PR check (`HEAD == published_commit_sha`) |
 
 ---
@@ -76,7 +76,7 @@ uv run --directory services/worker uvicorn worker.main:app --host 0.0.0.0 --port
 uv run --directory services/mcp-gateway uvicorn mcp_gateway.main:app --host 0.0.0.0 --port 8002 --reload
 
 # 5. External Sandbox Supervisor
-uv run --directory services/sandbox_supervisor uvicorn sandbox_supervisor.main:app --host 0.0.0.0 --port 8003 --reload
+uv run --directory services/sandbox-supervisor uvicorn sandbox-supervisor.main:app --host 0.0.0.0 --port 8003 --reload
 
 # 6. Publisher (GitHub App + PR check)
 uv run --directory services/publisher uvicorn publisher.main:app --host 0.0.0.0 --port 8004 --reload
@@ -119,6 +119,6 @@ def attach_run_context(*, run_id: str, tenant_id: str, team: str, agent_name: st
 ## 5. Run Verification Checklist (Operational Smoke Test)
 
 - Confirm `GET /healthz` returns `200 OK` on all 5 services.
-- Submit a synthetic `POST /v1/runs` with `X-Trace-Id` and verify the same `trace_id` appears in `control-plane`, `worker`, `mcp-gateway`, `sandbox_supervisor`, and `publisher`.
-- Trigger `POST /v1/admin/kill-switch` (`is_enabled=false`) and confirm `POST /v1/runs` and `POST /v1/runs/{id}/publish` are blocked in less than 1 minute with `kill_switch.blocked.total` incremented.
+- Submit a synthetic `POST /v1/runs` with `X-Trace-Id` and verify the same `trace_id` appears in `control-plane`, `worker`, `mcp-gateway`, `sandbox-supervisor`, and `publisher`.
+- Trigger `POST /v1/admin/kill-switch` (`is_enabled=false`) and confirm `POST /v1/runs` and `POST /v1/runs/{run_id}/publish` are blocked in less than 1 minute with `kill_switch.blocked.total` incremented.
 - Trigger a synthetic `403 SOD_VIOLATION` and `409 STALE_DIGEST` and verify both appear in `audit_trail` and emit alertable metrics.

@@ -12,7 +12,7 @@
 ## 1. Trust Boundaries
 
 1. **Client / Browser → `control-plane`:** Untrusted user input; identity (`tenant_id`, `team`, `roles`) is derived exclusively from server-validated **`Microsoft Entra ID`** `OIDC` tokens.
-2. **Pre-IDE (`VS Code` + Copilot) → Platform (`POST /runs`):** External zone outside platform redaction. Only explicitly submitted patches (`mode=vscode_submit`) enter the governance pipeline.
+2. **Pre-IDE (`VS Code` + Copilot) → Platform (`POST /v1/runs`):** External zone outside platform redaction. Only explicitly submitted patches (`mode=vscode_submit`) enter the governance pipeline.
 3. **`control-plane` ↔ `worker` ↔ `mcp-gateway` ↔ `publisher`:** Authenticated via **`Entra ID` Managed Identities** in Slice 1 (`SPIFFE`/`mTLS` hardening in V2).
 4. **External Sandbox Supervisor → `sandbox` (`ACA Jobs`):** Untrusted code executes inside a non-root container on a **prebuilt image** with **network disabled**. The **supervisor sits outside the container** and attests directly to `control-plane` without passing through `worker`.
 5. **Platform → External SaaS (`GitHub`, `Copilot`):** `GitHub` writes use short-lived **GitHub App** tokens (private key in **`Azure Key Vault`**); `Copilot` prompts/context are subject to third-party residency rules.
@@ -39,7 +39,7 @@
 
 ## 3. Residual Risks & Explicit Acceptances (Slice 1)
 
-* **Pre-IDE `VS Code` Copilot exchanges:** Not visible to or redacted by Agent Harness prior to `POST /runs`.
+* **Pre-IDE `VS Code` Copilot exchanges:** Not visible to or redacted by Agent Harness prior to `POST /v1/runs`.
 * **Copilot regional residency:** Prompts/context processed by GitHub Copilot may transit outside the target Azure region depending on the contract tier; mitigated in Slice 1 by prohibiting non-synthetic data.
 * **Non-WORM pilot audit:** Slice 1 stores audit events in `PostgreSQL` (single writer `control-plane`). Production go-live requires Phase 2 **`WORM`** on immutable Azure Blob.
 * **Normal human PR policy:** Must be decided with the client before enabling the global required status check on `main`.

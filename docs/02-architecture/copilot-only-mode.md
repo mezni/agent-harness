@@ -11,7 +11,7 @@
 ## 1. Explicit Control Boundary
 
 * In **`VS Code` + GitHub Copilot** mode, prompts and generated code are exchanged **outside Agent Harness** before anything is submitted to the platform.
-* **Agent Harness cannot redact or inspect pre-IDE exchanges.** It governs **only what is explicitly submitted** via `POST /runs` (`mode=vscode_submit`, `base_commit_sha`, `submitted_patch`, `repo`, `target_branch`).
+* **Agent Harness cannot redact or inspect pre-IDE exchanges.** It governs **only what is explicitly submitted** via `POST /v1/runs` (`mode=vscode_submit`, `base_commit_sha`, `submitted_patch`, `repo`, `target_branch`).
 * Because **GitHub Copilot** processing may transit or be inferred outside the chosen Azure region depending on the contract tier, **synthetic data only** is mandatory in Slice 1 until compliance confirms residency (**Law 25**, **PIPEDA**, **OSFI**, **AMF**).
 
 ---

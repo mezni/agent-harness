@@ -6,12 +6,12 @@ This constitution defines the non-negotiable invariants for Agent Harness. Any c
 
 - **Slice 1 scope is fixed:** 1 team (`app`), 1 agent (`agent-dev-patch`), synthetic data only.
 - **No production or real policyholder PII** may be processed, stored, prompted, logged, or exported until Phase 2 pre-production gates are passed.
-- **Pre-IDE boundary is explicit:** VS Code/Copilot prompts and edits outside the platform are not governed by Agent Harness until submitted via `POST /runs` (`mode=vscode_submit`).
+- **Pre-IDE boundary is explicit:** VS Code/Copilot prompts and edits outside the platform are not governed by Agent Harness until submitted via `POST /v1/runs` (`mode=vscode_submit`).
 
 ## 2. Identity, Tenancy, and Authorization
 
 - **Server-derived identity only.** `tenant_id`, `team`, `requester_id`, and roles are derived from validated `Entra ID` OIDC/JWT claims. Client-supplied identity headers/fields are never trusted.
-- **Tenant isolation is mandatory.** Every read/write is scoped by `tenant_id`; cross-tenant access must fail closed (no data leakage).
+- **Tenant isolation is mandatory.** Every read/write is scoped by `tenant_id`; cross-tenant access must fail closed (no existence leak; return not-found for out-of-tenant resources).
 - **Least privilege by default.** Services use `Entra ID` Managed Identities; humans use role/group membership; no shared static credentials.
 
 ## 3. Execution and Safety Boundaries
@@ -19,7 +19,7 @@ This constitution defines the non-negotiable invariants for Agent Harness. Any c
 - **Split-plane architecture is mandatory:** `control-plane`, `worker`, `sandbox` + external supervisor, `mcp-gateway`, and `publisher` have isolated responsibilities.
 - **Worker has no local shell authority.** `Copilot SDK` native shell execution is disabled or redirected to the sandbox supervisor per the Week 1 Spike verdict; no silent fallback.
 - **Sandbox is untrusted.** Test execution runs on a prebuilt image, non-root, with network disabled (ACA Jobs). Raw outputs are captured outside the container.
-- **External attestation is authoritative.** The sandbox supervisor attests directly to `control-plane`; worker-originated or worker-mediated attestation is not trusted.
+- **External attestation is authoritative.** The sandbox supervisor attests directly to `control-plane` (`POST /v1/attestations/sandbox`); worker-originated or worker-mediated attestation is not trusted.
 - **Fail-closed guardrails.** PII/prompt-injection checks run at model-prompt egress, tool arguments, and tool results before re-injection. A guardrail error halts the run (`GUARDRAIL_FAIL_CLOSED`) with zero further model calls.
 
 ## 4. Integrity and Approval Invariants
@@ -48,6 +48,7 @@ This constitution defines the non-negotiable invariants for Agent Harness. Any c
 
 - **Week 1 Spike is a hard gate.** Do not freeze architecture or start production Slice 1 rollout until `SPK-01`–`SPK-05` evidence records `GO` or `CONDITIONAL_GO_MCP_GATEWAY`. `NO_GO` halts the default-adapter path.
 - **Phase 2 is required before production/non-synthetic data.** Mandatory controls include single-writer WORM audit on Azure Immutable Blob, BI team isolation, Service Bus + DLQ, hard cost cap (`BUDGET_EXCEEDED`), blocking CI `evals/`, PostgreSQL PITR restore drill, and formal Law 25/PIPEDA/OSFI/AMF (and Copilot residency) sign-off.
+- **Evidence is required.** Build/operational readiness is demonstrated by the acceptance matrix (`docs/04-specs-and-workflows/acceptance-matrix.md`) and the Phase 2 checklist (`docs/06-operations-and-runbooks/go-live-checklist-phase2.md`).
 
 ## 8. Amendment Rule
 

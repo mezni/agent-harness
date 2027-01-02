@@ -3,7 +3,7 @@
 | Metadata | Value |
 | :--- | :--- |
 | **Agent** | `agent-dev-patch` (Slice 1, `app` team, synthetic data only) |
-| **Trigger** | `POST /runs` (`mode=managed` or `mode=vscode_submit`) |
+| **Trigger** | `POST /v1/runs` (`mode=managed` or `mode=vscode_submit`) |
 | **Target Output** | Draft/review GitHub Pull Request on `agent/*` bound to `published_commit_sha` |
 
 ## 1. State Transitions

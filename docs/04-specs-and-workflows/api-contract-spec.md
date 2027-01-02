@@ -14,7 +14,7 @@
 ### Request Headers
 * `Authorization: Bearer <entra_oidc_jwt>` — Required on all client/portal/admin endpoints. Client-supplied `X-Tenant-Id` or `X-User-Id` headers are ignored/rejected.
 * `X-Trace-Id: <uuid>` — Optional caller trace ID; server generates one if omitted and echoes it in responses.
-* `Idempotency-Key: <string>` — Required on mutating endpoints (`POST /runs`, `POST /attestations/sandbox`, `POST /runs/{id}/approve`, `POST /runs/{id}/publish`).
+* `Idempotency-Key: <string>` — Required on mutating endpoints (`POST /v1/runs`, `POST /v1/attestations/sandbox`, `POST /v1/runs/{run_id}/approve`, `POST /v1/runs/{run_id}/publish`).
 
 ### Canonical Error Envelope
 ```json

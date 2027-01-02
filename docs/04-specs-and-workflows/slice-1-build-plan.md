@@ -15,13 +15,13 @@ This document extends the roadmap and workflow spec with concrete API/DB contrac
 
 | ID | Persona & Role | Story | Functional & Security Acceptance Criteria | Phase |
 | :--- | :--- | :--- | :--- | :--- |
-| US-01 | Developer (`app`) | Submit a managed or `vscode_submit` run linked to `ticket_ref` using server-verified identity. | `POST /runs` derives `tenant_id`, `team`, `requester_id` from validated `Entra ID` JWT (ignores spoofing headers); `vscode_submit` requires non-empty patch; kill switch returns `403 BLOCKED_KILL_SWITCH`; writes `RUN_CREATED` to `audit_trail`. | Slice 1 |
-| US-02 | Developer (`app`) | Track run lineage from `ticket_ref` through `bundle_sha256` and PR publication. | `GET /runs/{run_id}` enforces `WHERE tenant_id = :jwt_tenant_id`; returns `run_id`, `trace_id`, `patch_sha256`, `report_sha256`, `bundle_sha256`, `published_commit_sha`, and PR URL. | Slice 1 |
-| US-03 | Approver / Tech Lead | Approve or reject a run only with SoD and exact canonical digest match. | `POST /runs/{run_id}/approve` returns `403 SOD_VIOLATION` if `approver_id == requester_id`; returns `409 STALE_DIGEST` if `expected_bundle_sha256 != runs.bundle_sha256`; rejection requires `rejection_reason`. | Slice 1 |
+| US-01 | Developer (`app`) | Submit a managed or `vscode_submit` run linked to `ticket_ref` using server-verified identity. | `POST /v1/runs` derives `tenant_id`, `team`, `requester_id` from validated `Entra ID` JWT (ignores spoofing headers); `vscode_submit` requires non-empty patch; kill switch returns `403 BLOCKED_KILL_SWITCH`; writes `RUN_CREATED` to `audit_trail`. | Slice 1 |
+| US-02 | Developer (`app`) | Track run lineage from `ticket_ref` through `bundle_sha256` and PR publication. | `GET /v1/runs/{run_id}` enforces `WHERE tenant_id = :jwt_tenant_id`; returns `run_id`, `trace_id`, `patch_sha256`, `report_sha256`, `bundle_sha256`, `published_commit_sha`, and PR URL. | Slice 1 |
+| US-03 | Approver / Tech Lead | Approve or reject a run only with SoD and exact canonical digest match. | `POST /v1/runs/{run_id}/approve` returns `403 SOD_VIOLATION` if `approver_id == requester_id`; returns `409 STALE_DIGEST` if `expected_bundle_sha256 != runs.bundle_sha256`; rejection requires `rejection_reason`. | Slice 1 |
 | US-04 | Publisher / GitHub App | Push `agent/*`, open PR, record `published_commit_sha`, and gate merges via required status check. | Mints short-lived token from Azure Key Vault private key; rejects publish on `bundle_sha256` mismatch (`409 STALE_DIGEST`); PR status check requires `HEAD == published_commit_sha` with no admin bypass. | Slice 1 |
-| US-05 | Sandbox Supervisor | Attest sandbox test results directly to `control-plane` without worker mediation. | `POST /attestations/sandbox` accepts supervisor-signed payload (`run_id`, `patch_sha256`, `report_sha256`, `exit_code`); rejects worker-originated tokens; computes canonical `bundle_sha256` server-side. | Slice 1 |
+| US-05 | Sandbox Supervisor | Attest sandbox test results directly to `control-plane` without worker mediation. | `POST /v1/attestations/sandbox` accepts supervisor-signed payload (`run_id`, `patch_sha256`, `report_sha256`, `exit_code`); rejects worker-originated tokens; computes canonical `bundle_sha256` server-side. | Slice 1 |
 | US-06 | RSSI / Security | Prevent native shell execution on worker and block prompt injection in tool outputs. | Week 1 Spike (`SPK-01`–`SPK-05`) records `GO` or `CONDITIONAL_GO_MCP_GATEWAY`; guardrail exceptions halt fail-closed (`GUARDRAIL_FAIL_CLOSED`) with zero further model calls. | Week 1 / Slice 1 |
-| US-07 | Platform Admin / SRE | Disable an agent in under 1 minute without redeploying ACA. | `POST /admin/kill-switch` updates `agent_kill_switches`; blocks both `POST /runs` and publisher dispatch immediately; logs actor and reason in `audit_trail`. | Slice 1 |
+| US-07 | Platform Admin / SRE | Disable an agent in under 1 minute without redeploying ACA. | `POST /v1/admin/kill-switch` updates `agent_kill_switches`; blocks both `POST /v1/runs` and publisher dispatch immediately; logs actor and reason in `audit_trail`. | Slice 1 |
 | US-08 | Compliance / BI | Enforce immutable WORM audit, hard cost caps, and multi-team governance before production. | Phase 2 enables single-writer WORM on Azure Immutable Blob, BI team isolation, `BUDGET_EXCEEDED` with zero model fallback, and blocking CI `evals/`. | Phase 2 |
 
 ---
@@ -35,9 +35,9 @@ This document extends the roadmap and workflow spec with concrete API/DB contrac
 **Preconditions:** Synthetic data only; `agent_kill_switches.is_enabled = true`; `SPK-03` satisfied.
 
 **Nominal flow:**
-1. `POST /runs` creates run (`CREATED` → `RUNNING`) and emits `trace_id`.
+1. `POST /v1/runs` creates run (`CREATED` → `RUNNING`) and emits `trace_id`.
 2. `worker` invokes Copilot SDK with native shell disabled/redirected; all prompts, tool args, and tool results pass fail-closed `packages/guardrails` via `mcp-gateway`.
-3. External supervisor runs prebuilt sandbox image (`network: disabled`, non-root), computes `report_sha256`, and calls `POST /attestations/sandbox` directly to `control-plane`.
+3. External supervisor runs prebuilt sandbox image (`network: disabled`, non-root), computes `report_sha256`, and calls `POST /v1/attestations/sandbox` directly to `control-plane`.
 4. `control-plane` computes canonical JSON `bundle_sha256` and transitions run to `AWAITING_APPROVAL`.
 5. `lead-1` approves with `expected_bundle_sha256` (`APPROVED`).
 6. `publisher` pushes `agent/<run_id>`, opens PR, persists `published_commit_sha`, and posts/verifies the required GitHub App status check (`HEAD == published_commit_sha`).
@@ -76,8 +76,8 @@ This document extends the roadmap and workflow spec with concrete API/DB contrac
 | Spike | TSK-03 | Wire live Copilot SDK session in `sdk_stub.py`; execute `SPK-01`–`SPK-05`; output `spike_report.json` | P0 | TSK-02 |
 | Auth | TSK-04 | Entra ID OIDC JWT/JWKS verifier deriving `tenant_id`, `team`, `requester_id`, `roles` (`services/control-plane/`) | P0 | — |
 | DB & Repo | TSK-05 | Apply `schema.sql` & verify `Slice1Repository` (`chk_approvals_sod`, `FOR UPDATE`, audit log) | P0 | TSK-01 |
-| Control API | TSK-06 | Endpoints: `POST /runs`, `GET /runs/{id}`, `POST /attestations/sandbox`, `POST /runs/{id}/approve`, `POST /admin/kill-switch` | P0 | TSK-04, TSK-05 |
-| Sandbox | TSK-07 | Prebuilt offline ACA Jobs image + external supervisor direct attestation client (`services/sandbox_supervisor/`) | P0 | TSK-03 |
+| Control API | TSK-06 | Endpoints: `POST /v1/runs`, `GET /v1/runs/{run_id}`, `POST /v1/attestations/sandbox`, `POST /v1/runs/{run_id}/approve`, `POST /v1/admin/kill-switch` | P0 | TSK-04, TSK-05 |
+| Sandbox | TSK-07 | Prebuilt offline ACA Jobs image + external supervisor direct attestation client (`services/sandbox/ (external supervisor)`) | P0 | TSK-03 |
 | Publisher | TSK-08 | Key Vault GitHub App JWT/installation token minting + `agent/*` push + PR creation + `published_commit_sha` | P0 | TSK-05 |
 | PR Gate | TSK-09 | GitHub App required status check endpoint/webhook enforcing `HEAD == published_commit_sha` | P0 | TSK-08 |
 | Portals | TSK-10 | Wire `AgentHarnessPortal.jsx` & `AgentHarnessAdminPortal.jsx` to control-plane APIs (remove mock mutations) | P1 | TSK-06 |

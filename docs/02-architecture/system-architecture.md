@@ -51,7 +51,7 @@ flowchart LR
 
     subgraph CP["Azure Container Apps — Control Plane"]
         API["control-plane\nAuth, Tenant Isolation,\nSoD, Kill Switch, bundle_sha256"]
-        DB[("PostgreSQL\nruns, approvals,\nattentations, audit_trail")]
+        DB[("PostgreSQL\nruns, approvals,\nattestations, audit_trail")]
         KV["Azure Key Vault\nGitHub App Private Key"]
         WORM[("Azure Immutable Blob\nPhase 2 WORM Audit")]
     end
@@ -101,7 +101,7 @@ sequenceDiagram
     participant PUB as publisher
     participant GH as GitHub App
 
-    Dev->>CP: POST /runs (Entra ID OIDC, ticket_ref)
+    Dev->>CP: POST /v1/runs (Entra ID OIDC, ticket_ref)
     CP->>CP: Check kill switch & derive tenant_id/requester_id
     CP->>WRK: Dispatch run_id
     WRK->>MCP: Tool call / result (3-point fail-closed guardrails)
@@ -111,13 +111,13 @@ sequenceDiagram
     SUP->>CP: Direct attestation (patch_sha256, report_sha256)
     CP->>CP: Compute canonical bundle_sha256 -> AWAITING_APPROVAL
 
-    Dev->>CP: POST /runs/{id}/approve (requester_id)
+    Dev->>CP: POST /v1/runs/{run_id}/approve (requester_id)
     CP-->>Dev: 403 SOD_VIOLATION
 
-    Lead->>CP: POST /runs/{id}/approve (stale bundle_sha256)
+    Lead->>CP: POST /v1/runs/{run_id}/approve (stale bundle_sha256)
     CP-->>Lead: 409 STALE_DIGEST
 
-    Lead->>CP: POST /runs/{id}/approve (valid bundle_sha256)
+    Lead->>CP: POST /v1/runs/{run_id}/approve (valid bundle_sha256)
     CP->>PUB: Dispatch approved run_id
     PUB->>CP: Fetch GitHub App token (Key Vault)
     PUB->>GH: Push agent/*, open PR, record published_commit_sha
@@ -139,7 +139,7 @@ flowchart TB
     subgraph Services["services/"]
         S_CP["control_plane\ndb/schema.sql, repository.py,\nauth, approvals, kill switch"]
         S_WRK["worker\nCopilot SDK adapter"]
-        S_SUP["sandbox_supervisor\nexternal attestor"]
+        S_SUP["sandbox (supervisor)\nexternal attestor"]
         S_MCP["mcp_gateway\nallowlist + egress"]
         S_PUB["publisher\nGitHub App + PR check"]
     end
