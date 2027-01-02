@@ -18,5 +18,6 @@ addopts = "-q"
 pythonpath = [
   "packages/contracts/src",
   "packages/guardrails/src",
+  "services/control-plane/src",
 ]
 
