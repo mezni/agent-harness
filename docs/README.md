@@ -7,6 +7,7 @@
 | `02-architecture` | `system-architecture.md` | 5-service split-plane, Azure targets, canonical digest, PR checks | Advanced draft (freeze after Spike) |
 | `02-architecture` | `copilot-only-mode.md` | Pre-IDE boundary, branch protection, human PR policy | Aligned |
 | `02-architecture` | `spike-copilot-sdk.md` | Week 1 Go/No-Go protocol and `SPK-01`–`SPK-05` matrix | Gate required |
+| `02-architecture` | `repo-structure.md` | Target monorepo tree with MVP/V2/V3 delivery markers | Reference |
 | `03-security-and-governance` | `threat-model.md` | Trust boundaries, threat matrix (`TM-01`–`TM-11`), residual risks | Slice 1 baseline |
 | `04-specs-and-workflows` | `agent-dev-patch-workflow.md` | End-to-end `ticket_ref` → attestation → HITL/SoD → PR workflow | Slice 1 spec |
 | `04-specs-and-workflows` | `slice-1-build-plan.md` | Build-ready user stories, use cases, engineering tasks, and WBS | Build-ready |
