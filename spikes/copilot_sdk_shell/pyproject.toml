@@ -1,0 +1,21 @@
+[project]
+name = "spike-copilot-shell"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "agent-guardrails",
+  "pytest>=9.0",
+]
+
+[tool.uv.sources]
+agent-guardrails = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["spike_runner.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
